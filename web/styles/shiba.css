@@ -1,0 +1,327 @@
+/* Noli: a compact AI companion, with the curriculum kept in focus. */
+.noli-shiba {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.header-ai-btn {
+  padding: 4px 12px 4px 6px;
+  gap: 6px;
+  min-height: 44px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  box-shadow: none;
+  color: var(--tx-1);
+}
+.header-ai-btn > .noli-shiba {
+  width: 34px;
+  height: 34px;
+}
+.header-ai-btn .ai-btn-text {
+  font-size: 13px;
+}
+.book-ai-banner {
+  min-height: 0;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  border-radius: 14px;
+  gap: 12px;
+  flex-wrap: nowrap;
+  background: var(--bg-s1);
+  box-shadow: none;
+}
+.book-ai-info {
+  min-width: 0;
+  gap: 10px;
+}
+.book-ai-info > div {
+  min-width: 0;
+}
+.book-ai-avatar {
+  display: block;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.book-ai-title,
+.book-ai-title span {
+  font-size: 14px;
+  color: var(--tx-1);
+}
+.book-ai-desc {
+  font-size: 11px;
+  margin-top: 2px;
+  white-space: nowrap;
+  color: var(--tx-2);
+}
+.book-ai-actions {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  gap: 6px;
+}
+.book-ai-actions .btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 12px;
+  gap: 0;
+}
+.modal-ai-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
+  height: auto;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg-s1);
+  box-shadow: var(--shadow-md);
+}
+.ai-modal-header {
+  padding: 12px 14px;
+  gap: 10px;
+  flex-shrink: 0;
+  background: var(--bg-s1);
+}
+.ai-partner-profile {
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.ai-partner-profile > div:last-child {
+  min-width: 0;
+}
+.ai-avatar-badge {
+  width: 38px;
+  height: 38px;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ai-partner-scope {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+.ai-mode-switch {
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--bg-s2);
+  gap: 2px;
+}
+.ai-mode-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.ai-mode-btn.active {
+  background: var(--accent-dark);
+  color: #fff;
+  box-shadow: none;
+}
+.ai-modal-header > .modal-close {
+  flex-shrink: 0;
+  width: 36px;
+  min-width: 36px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+}
+#aiChatView,
+#aiCallView {
+  min-height: 0;
+  flex: 1;
+}
+#aiChatView {
+  overflow: hidden;
+}
+#aiCallView {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ai-chat-messages {
+  height: min(340px, 48dvh);
+  min-height: 100px;
+  flex: 1 1 auto;
+  padding: 16px;
+  gap: 12px;
+  background: var(--bg-s1);
+}
+.ai-chat-suggestions,
+.ai-chat-input-bar {
+  flex-shrink: 0;
+  background: var(--bg-s1);
+}
+#aiChatInput {
+  min-width: 0;
+}
+.ai-msg-avatar {
+  width: 30px;
+  height: 30px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.ai-msg-bubble {
+  max-width: 92%;
+  gap: 8px;
+}
+.ai-msg-body {
+  min-width: 0;
+}
+.ai-msg-text {
+  font-size: 14px;
+  align-items: flex-start;
+}
+.ai-message-explanation {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--tx-2);
+}
+.ai-message-explanation summary {
+  cursor: pointer;
+  padding: 8px 2px;
+  min-height: 36px;
+  line-height: 20px;
+}
+.ai-call-screen {
+  height: auto;
+  min-height: 400px;
+  flex-shrink: 0;
+  padding: 14px 18px 18px;
+  gap: 12px;
+  background: var(--bg-s1);
+}
+.ai-call-visualizer-center {
+  width: 132px;
+  height: 132px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.ai-call-avatar-circle {
+  width: 124px;
+  height: 124px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.ai-call-visualizer-center .ring-2,
+.ai-call-visualizer-center .ring-3 {
+  display: none;
+}
+.ai-call-visualizer-center .ring-1 {
+  width: 136px;
+  height: 136px;
+  border-color: var(--accent);
+}
+.ai-call-visualizer-center.user-speaking .ai-call-avatar-circle {
+  box-shadow: none;
+  filter: drop-shadow(0 3px 6px #10b98155);
+}
+.ai-call-visualizer-center.ai-speaking .noli-shiba {
+  animation: noli-talk 1.2s ease-in-out infinite;
+}
+.ai-call-partner-info {
+  margin: 0;
+}
+.ai-call-name {
+  font-size: 18px;
+}
+.ai-call-status {
+  font-size: 12px;
+  min-height: 20px;
+}
+.ai-call-timer {
+  background: var(--bg-s2);
+}
+.ai-call-subtitles {
+  background: var(--bg-s2);
+  box-shadow: none;
+  user-select: text;
+  max-height: 130px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.ai-sub-line.ai {
+  color: var(--tx-1);
+  font-size: 14px;
+}
+.ai-call-controls {
+  margin-top: 0;
+  gap: 20px;
+  flex-shrink: 0;
+}
+@keyframes noli-talk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+@media (max-width: 767px) {
+  .header-ai-btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 5px;
+  }
+  .header-ai-btn > .noli-shiba {
+    width: 34px;
+    height: 34px;
+  }
+  .book-ai-banner {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .book-ai-info {
+    gap: 8px;
+  }
+  .book-ai-actions {
+    width: auto;
+  }
+  .book-ai-actions .btn {
+    padding: 8px 10px;
+  }
+  .ai-modal-header {
+    padding: 10px;
+    gap: 6px;
+  }
+  .ai-partner-scope {
+    max-width: 88px;
+  }
+  .ai-mode-btn {
+    padding: 8px 10px;
+  }
+  .ai-chat-messages {
+    padding: 12px;
+  }
+  .ai-chat-input-bar {
+    padding: 10px;
+    gap: 6px;
+  }
+  .ai-call-screen {
+    min-height: 370px;
+    padding: 12px 14px 16px;
+  }
+}
+
+.app-brand .app-logo {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
