@@ -30,7 +30,6 @@ def exercise(browser, url, width):
     else:
         page.locator('.lesson-card-title').first.click()
     expect(page.locator('#studyModal.active')).to_be_visible()
-    page.evaluate('navigator.serviceWorker.ready.then(() => true)')
     page.wait_for_function('!!navigator.serviceWorker.controller')
     page.context.set_offline(True)
     page.reload()
