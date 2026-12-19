@@ -108,9 +108,9 @@ function updateMistakesBadge() {
   const active = (db.mistakes || []).filter((m) => (m.correctStreak || 0) < 2);
   const el = $("mistakesBadge");
   if (el) {
-    if (el.textContent !== String(active.length))
-      el.textContent = active.length;
-    el.classList.toggle("visible", active.length > 0);
+    if (el.textContent !== String(active.length + (window.NoliToday?.pending().length || 0)))
+      el.textContent = active.length + (window.NoliToday?.pending().length || 0);
+    el.classList.toggle("visible", Number(el.textContent) > 0);
   }
 }
 
@@ -215,7 +215,7 @@ function renderMistakesView() {
 
   if (allMistakes.length === 0) {
     list.innerHTML = "";
-    empty.classList.remove("hidden");
+    empty.classList.toggle("hidden", !!window.NoliToday?.pending().length);
     return;
   }
 

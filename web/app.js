@@ -301,7 +301,7 @@ function save() {
       return false;
     }
     const old = dataStore.lastGood();
-    if (old) db = old;
+    if (old) window.db = db = old;
     dataNotice(
       "Không lưu được thay đổi: " +
         e.message +
@@ -317,7 +317,7 @@ function replaceData(next, reason) {
   try {
     window.TabSync?.assertWritable();
     const valid = dataStore.replace(next, reason);
-    db = valid;
+    window.db = db = valid;
     nav = { sid: null, bid: null };
     ctx = null;
     closeAll();

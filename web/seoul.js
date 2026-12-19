@@ -34,6 +34,7 @@ window.SeoulUI = (() => {
     );
   }
   function dashboard() {
+    window.NoliToday?.render();
     const all = allLessons().filter((l) => l.items?.length);
     const reviews = all
       .filter(isDue)

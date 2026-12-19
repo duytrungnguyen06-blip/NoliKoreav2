@@ -71,7 +71,7 @@ window.NoliWorkbook = (() => {
     return saveState();
   }
   function retry(key) {
-    const [rid,tab,id] = key.split(':');
+    const [rid,tab] = key.split(':');
     if (!saved.errors[key]) return;
     // Hide the old answer for this attempt without erasing the stored result.
     openReview(rid,tab);

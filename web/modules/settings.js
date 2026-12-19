@@ -53,7 +53,7 @@ function restoreData() {
     return;
   try {
     window.TabSync?.assertWritable();
-    db = dataStore.restore();
+    window.db = db = dataStore.restore();
     nav = { sid: null, bid: null };
     ctx = null;
     closeAll();

@@ -19,6 +19,7 @@ def exercise(browser, url, width):
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('response', lambda r: errors.append(r.url) if r.url.startswith(url) and r.status >= 400 else None)
     page.route('https://**', lambda route: route.abort())
+    page.add_init_script("""if (!localStorage.getItem("kla_v4_data")) localStorage.setItem("kla_wb_state_v1",JSON.stringify({lisAns:{r4_20:1}}))""")
     page.goto(url)
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)
     page.locator('.wb-hub-btn').first.click()
@@ -30,6 +31,7 @@ def exercise(browser, url, width):
     else:
         page.locator('.lesson-card-title').first.click()
     expect(page.locator('#studyModal.active')).to_be_visible()
+    page.evaluate("closeStudyModal()")
     page.wait_for_function('!!navigator.serviceWorker.controller')
     expect(page.locator('#today9 button').first).to_be_visible()
     page.locator('#packs9 summary').click()
@@ -58,6 +60,7 @@ def exercise(browser, url, width):
         }
     }""")
     page.reload()
+    assert page.evaluate("db.workbook.lisAns.r4_20") == 1
     expect(page.locator('#errors9 button')).to_have_count(8)
     page.evaluate("""() => {
         for(const key of Object.keys(db.workbook.errors)){

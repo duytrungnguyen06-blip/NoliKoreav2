@@ -1,4 +1,4 @@
-# NoliKorea · 8.0.0 · Update 05
+# NoliKorea · 9.0.0 · Seoul 1A
 
 Ứng dụng học tiếng Hàn Seoul 1A với 8 bài, 224 mục, Workbook, luyện nghe và ôn tập. Tiến độ được lưu trên thiết bị. Gemini là tùy chọn.
 
@@ -25,12 +25,22 @@ Mở http://127.0.0.1:8000/ để học thử. Mỗi lần sửa mã, chạy l�
 | `web/curriculum.json`, `web/curriculum-data.js` | Hai biểu diễn của cùng giáo trình, kiểm thử yêu cầu nội dung khớp |
 | `web/workbook*.js` | Dữ liệu và giao diện bài tập |
 | `web/sw.js`, `web/manifest.json` | Cài đặt PWA và sử dụng ngoại tuyến |
-| `tools/` | Dựng site và kiểm thử V8 |
+| `tools/` | Dựng site và kiểm thử V9 |
 
-Thư mục `dist/`, trang `index.html` ở gốc, `scripts/` và `tests/` thuộc bản cũ. Giữ chúng để đối chiếu. Lệnh `npm run test:legacy` dành riêng cho bộ kiểm thử cũ và cần `npm ci`. Các kiểm thử Node của V8 dùng thư viện chuẩn.
+Thư mục `dist/`, trang `index.html` ở gốc, `scripts/` và `tests/` thuộc bản cũ. Giữ chúng để đối chiếu. Lệnh `npm run test:legacy` dành riêng cho bộ kiểm thử cũ và cần `npm ci`. Các kiểm thử Node của V9 dùng thư viện chuẩn.
 
 ## Phát hành
 
 Mở PR vào `main`. GitHub Actions chạy kiểm thử Node, rồi kiểm tra Chrome ở 1280 và 390 px dưới đường dẫn /NoliKoreav2/. Để chạy kiểm thử trình duyệt tại máy, cài Chrome và Playwright Python 1.56.0 trong môi trường ảo, chạy `python tools/browser.py` sau khi dựng site.
 
 Chỉ job deploy trên `main` có quyền xuất bản. Xem [lịch sử chạy](https://github.com/duytrungnguyen06-blip/NoliKoreav2/actions/workflows/pages.yml). Sau phát hành, thử mở lại ứng dụng trên thiết bị đang lưu tiến độ, kiểm tra bài gần nhất và chỉ nhận cập nhật khi đã kết thúc phiên học. Không đưa khóa Gemini hoặc bản sao dữ liệu cá nhân lên GitHub.
+
+## Học với V9
+
+- Chọn **Hôm nay** để tiếp tục bài đang học. Mở **Nghe ngoại tuyến** khi có mạng và đợi bộ track của bài hiện **Đã tải**. Các tệp giọng đọc, hình hoặc dịch vụ AI chưa tải vẫn có thể cần mạng.
+- Vào **Ôn tập → Sổ lỗi Workbook → Làm lại câu này**. Một lần sai đặt lịch sau 10 phút. Khi sửa đúng, ôn tiếp sau một ngày. Đúng thêm lần nữa khi đến hạn sẽ đưa câu ra khỏi danh sách.
+- Bản xuất V9 gồm cả Workbook. Nhập bản V8 thiếu Workbook sẽ giữ phần Workbook hiện có trên thiết bị. Bản ghi V8 cũ được giữ nguyên khi nâng cấp. Hãy lưu bản xuất trước khi đổi phiên bản.
+
+## Nghiệm thu phát hành
+
+Thử trên Safari iPhone đã cài PWA và Chrome Android với hồ sơ thử. Mở V8, lưu một bài dở và đáp án Workbook, xuất dữ liệu. Nhận cập nhật khi đóng màn học, kiểm tra tiến độ và tải audio. Chuyển chế độ máy bay, làm bài, đóng và mở lại. Kiểm tra lịch và XP sau khi nhập bản sao V9 vào hồ sơ sạch. Thử Gemini riêng bằng khóa thử. Không ghi khóa vào log. Nếu phải quay lại V8, hoàn tác mã và khôi phục bản sao trước nâng cấp trên hồ sơ thử trước khi sử dụng dữ liệu thật.
