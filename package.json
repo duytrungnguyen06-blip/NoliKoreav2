@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "python3 tools/build.py",
-    "test": "npm run build && node --test tools/v8.test.cjs",
+    "test": "npm run build && node --test tools/*.test.cjs",
     "test:legacy": "node --test tests/*.test.cjs"
   },
   "devDependencies": {
@@ -11,5 +11,5 @@
     "postcss": "^8.5.6",
     "prettier": "^3.5.3"
   },
-  "version": "8.0.0"
+  "version": "9.0.0"
 }

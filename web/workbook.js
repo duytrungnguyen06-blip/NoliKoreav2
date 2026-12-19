@@ -7,7 +7,6 @@
 window.NoliWorkbook = (() => {
   'use strict';
 
-  const STORAGE_KEY = 'kla_wb_state_v1';
   const AUDIO_EVENT_BOUND = { done: false };
   const PATTERN_LESSONS = [
     { lid: 'l_snu1a_01', short: 'Bài 1', name: 'Bài 1 · Chào hỏi' },
@@ -50,47 +49,41 @@ window.NoliWorkbook = (() => {
     activeAudioFile: null,
   };
 
-  let saved = loadState();
-  if (['hangul', 'pattern', 'review'].includes(saved.lastSection)) {
-    state.hubSection = saved.lastSection;
-  }
-  if (PATTERN_LESSONS.some((p) => p.lid === saved.lastPatternLid)) {
-    state.patternLessonId = saved.lastPatternLid;
-  }
-
-  function loadState() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      return {
-        patternsDone: raw.patternsDone || {},
-        pronAns: raw.pronAns || {},
-        lisAns: raw.lisAns || {},
-        contrastAns: raw.contrastAns || {},
-        readAns: raw.readAns || {},
-        readText: raw.readText || {},
-        xpAwarded: raw.xpAwarded || {},
-        lastSection: raw.lastSection || 'hangul',
-        lastPatternLid: raw.lastPatternLid || 'l_snu1a_01',
-      };
-    } catch {
-      return {
-        patternsDone: {},
-        pronAns: {},
-        lisAns: {},
-        contrastAns: {},
-        readAns: {},
-        readText: {},
-        xpAwarded: {},
-        lastSection: 'hangul',
-        lastPatternLid: 'l_snu1a_01',
-      };
-    }
-  }
-
+  // Always resolve the current state after restore, import or a tab refresh.
+  const saved = new Proxy({}, {
+    get: (_,key) => db.workbook[key],
+    set: (_,key,value) => { db.workbook[key] = value; return true; }
+  });
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    } catch {}
+    if (!save()) return false;
+    window.NoliToday?.render();
+    return true;
+  }
+  function grade(rid, tab, num, ok) {
+    const key = [rid,tab,num].join(':');
+    const prev = saved.errors[key];
+    if (!ok) {
+      saved.errors[key] = {count:(prev?.count || 0)+1, streak:0, due:Date.now()+600000};
+    } else if (prev && prev.streak < 2 && (!prev.streak || prev.due <= Date.now())) {
+      prev.streak++;
+      prev.due = Date.now()+86400000;
+    }
+    return saveState();
+  }
+  function retry(key) {
+    const [rid,tab,id] = key.split(':');
+    if (!saved.errors[key]) return;
+    // Hide the old answer for this attempt without erasing the stored result.
+    openReview(rid,tab);
+    const card = document.getElementById('wb9-'+key);
+    if (!card) return;
+    card.querySelectorAll('.correct,.wrong,.correct-hint').forEach(el=>el.classList.remove('correct','wrong','correct-hint'));
+    card.querySelector('.wb-text-fb')?.remove();
+    const input = card.querySelector('input');
+    if (input) input.value = '';
+    card.tabIndex = -1;
+    card.focus({preventScroll:true});
+    requestAnimationFrame(()=>card.scrollIntoView({block:'center'}));
   }
 
   function esc(s) {
@@ -110,7 +103,7 @@ window.NoliWorkbook = (() => {
   function grantXPOnce(key, amount, label) {
     if (saved.xpAwarded[key]) return;
     saved.xpAwarded[key] = true;
-    saveState();
+    if (!saveState()) return;
     window.NoliXP?.add?.(amount, label);
   }
 
@@ -665,6 +658,8 @@ window.NoliWorkbook = (() => {
   }
 
   function openHub(section, opts = {}) {
+    section ||= saved.lastSection;
+    if (PATTERN_LESSONS.some(p=>p.lid===saved.lastPatternLid)) state.patternLessonId=saved.lastPatternLid;
     if (['hangul', 'pattern', 'review'].includes(section)) {
       state.hubSection = section;
       saved.lastSection = section;
@@ -753,7 +748,7 @@ window.NoliWorkbook = (() => {
             const pick = saved.pronAns[`${r.id}_p_${it.id}`];
             const answered = pick !== undefined;
             return `
-              <div class="wb-q-card">
+              <div class="wb-q-card" id="wb9-${r.id}:pron:${it.id}">
                 <div class="wb-q-stem">${esc(it.prompt)}</div>
                 <div class="wb-q-opts">
                   ${it.options
@@ -798,7 +793,7 @@ window.NoliWorkbook = (() => {
             const isScriptVisible = state.showAllScripts || !!state.scriptOpen[`${r.id}_${q.num}`];
             return `
               ${partHdr}
-              <div class="wb-q-card">
+              <div class="wb-q-card" id="wb9-${r.id}:listening:${q.num}">
                 <div class="wb-q-top">
                   <div class="wb-q-stem"><b>${q.num}.</b> ${esc(q.stem)}</div>
                   <button type="button" class="btn btn-ghost btn-xs" onclick="NoliWorkbook.toggleScript('${r.id}', ${q.num})">📜 Script</button>
@@ -841,7 +836,7 @@ window.NoliWorkbook = (() => {
             const pick = saved.contrastAns[`${r.id}_c_${idx}`];
             const answered = pick !== undefined;
             return `
-              <div class="wb-q-card">
+              <div class="wb-q-card" id="wb9-${r.id}:contrast:${idx}">
                 <div class="wb-q-stem">${esc(it.stem)}</div>
                 <div class="wb-q-opts">
                   ${it.options
@@ -889,7 +884,7 @@ window.NoliWorkbook = (() => {
               const isChecked = res !== undefined;
               return `
                 ${passageHtml}
-                <div class="wb-q-card">
+                <div class="wb-q-card" id="wb9-${r.id}:reading:${idx}">
                   <div class="wb-q-stem">${esc(it.stem)}</div>
                   ${imgHtml}
                   <div class="wb-text-row">
@@ -903,7 +898,7 @@ window.NoliWorkbook = (() => {
             const answered = pick !== undefined;
             return `
               ${passageHtml}
-              <div class="wb-q-card">
+              <div class="wb-q-card" id="wb9-${r.id}:reading:${idx}">
                 <div class="wb-q-stem">${esc(it.stem).replace(/\n/g, '<br>')}</div>
                 ${imgHtml}
                 <div class="wb-q-opts">
@@ -1020,8 +1015,8 @@ window.NoliWorkbook = (() => {
     const it = r?.pron?.items?.find((x) => x.id === itemId);
     if (!it) return;
     saved.pronAns[`${rid}_p_${itemId}`] = optIdx;
-    saveState();
     const ok = optIdx === it.answer;
+    if (!grade(rid,'pron',itemId,ok)) return;
     ok ? window.KoreanSound?.playCorrect?.() : window.KoreanSound?.playIncorrect?.();
     if (ok) grantXPOnce(`wb_p_${rid}_${itemId}`, 3, 'Phát âm Workbook');
     renderReviewModal();
@@ -1032,8 +1027,8 @@ window.NoliWorkbook = (() => {
     const q = r?.listening?.questions?.find((x) => x.num === qNum);
     if (!q) return;
     saved.lisAns[`${rid}_${qNum}`] = optIdx;
-    saveState();
     const ok = optIdx === q.answer;
+    if (!grade(rid,'listening',qNum,ok)) return;
     ok ? window.KoreanSound?.playCorrect?.() : window.KoreanSound?.playIncorrect?.();
     if (ok) grantXPOnce(`wb_l_${rid}_${qNum}`, 4, 'Đề nghe Workbook');
     renderReviewModal();
@@ -1044,8 +1039,8 @@ window.NoliWorkbook = (() => {
     const it = r?.contrast?.items?.[idx];
     if (!it) return;
     saved.contrastAns[`${rid}_c_${idx}`] = optIdx;
-    saveState();
     const ok = optIdx === it.answer;
+    if (!grade(rid,'contrast',idx,ok)) return;
     ok ? window.KoreanSound?.playCorrect?.() : window.KoreanSound?.playIncorrect?.();
     if (ok) grantXPOnce(`wb_c_${rid}_${idx}`, 3, 'Soi lỗi Workbook');
     renderReviewModal();
@@ -1056,8 +1051,8 @@ window.NoliWorkbook = (() => {
     const it = r?.reading?.items?.[idx];
     if (!it) return;
     saved.readAns[`${rid}_r_${idx}`] = optIdx;
-    saveState();
     const ok = optIdx === it.answer;
+    if (!grade(rid,'reading',idx,ok)) return;
     ok ? window.KoreanSound?.playCorrect?.() : window.KoreanSound?.playIncorrect?.();
     if (ok) grantXPOnce(`wb_rm_${rid}_${idx}`, 4, 'Đọc hiểu Workbook');
     renderReviewModal();
@@ -1073,7 +1068,7 @@ window.NoliWorkbook = (() => {
     const valid = [it.answer, ...(it.altAnswers || [])].map(normKo);
     const ok = valid.includes(normKo(val));
     saved.readAns[`${rid}_r_${idx}`] = ok;
-    saveState();
+    if (!grade(rid,'reading',idx,ok)) return;
     ok ? window.KoreanSound?.playCorrect?.() : window.KoreanSound?.playIncorrect?.();
     if (ok) grantXPOnce(`wb_rt_${rid}_${idx}`, 5, 'Sắp xếp câu Workbook');
     renderReviewModal();
@@ -1096,6 +1091,7 @@ window.NoliWorkbook = (() => {
   }
 
   return {
+    retry,
     playFile,
     stopFile,
     skipFile,

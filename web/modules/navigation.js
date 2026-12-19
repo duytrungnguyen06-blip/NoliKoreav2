@@ -12,6 +12,7 @@ function navBtns() {
         .forEach((v) => v.classList.remove("active"));
       $(targetView + "View").classList.add("active");
       if (targetView === "review") {
+        window.NoliToday?.render();
         renderReview();
         renderMistakesView();
       }
@@ -26,7 +27,7 @@ function navBtns() {
 function badge() {
   const dueCount = due().length + (window.ItemReviews?.dueItems().length || 0);
   const mistakeCount = (db.mistakes || []).filter((m) => (m.correctStreak || 0) < 2).length;
-  const totalBadge = dueCount + mistakeCount;
+  const totalBadge = dueCount + mistakeCount + (window.NoliToday?.pending().length || 0);
   const el = $("reviewCount");
   if (el) {
     if (el.textContent !== String(totalBadge)) el.textContent = totalBadge;

@@ -1,0 +1,84 @@
+const test=require('node:test'), assert=require('node:assert/strict');
+const vm=require('node:vm'), fs=require('node:fs'), path=require('node:path');
+const base=require('../site/curriculum.json');
+const store=require('../site/modules/data-store.js');
+const scheduler=require('../site/modules/scheduler.js');
+function memory(){
+  const m=new Map();
+  return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+}
+function fixture(){
+  const storage=memory(), a=store.create(storage,base), db=a.read();
+  const ctx={db,KLAScheduler:scheduler,save:()=>true,document:{getElementById:()=>null},
+    $:()=>null,cleanKoreanStr:s=>s.trim(),today:()=>'2026-12-20',uid:()=>String(db.mistakes.length)};
+  ctx.window=ctx;
+  for(const file of ['workbook-data','workbook','modules/mistakes','modules/item-review'])
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../site/'+file+'.js'),'utf8'),ctx);
+  return {a,db,ctx,storage};
+}
+test('V9 • 80 listening errors survive export, import, retry and recovery',()=>{
+  const {ctx,a,db}=fixture(), wb=ctx.NoliWorkbook;
+  for(const r of ctx.WORKBOOK_REVIEWS)for(const q of r.listening.questions){
+    for(let n=0;n<2;n++)wb.answerListening(r.id,q.num,q.answer===0?1:0);
+    assert.equal(db.workbook.errors[r.id+':listening:'+q.num].count,2);
+  }
+  assert.equal(Object.keys(db.workbook.errors).length,80);
+  assert.equal(Object.keys(db.workbook.lisAns).length,80);
+  const b=fixture().a;
+  b.replace(b.parse(a.export(db)),'transfer');
+  assert.deepEqual(b.read().workbook,structuredClone(db.workbook));
+  const q=ctx.WORKBOOK_REVIEWS[0].listening.questions[0];
+  for(let n=0;n<2;n++)wb.answerListening('r1',q.num,q.answer);
+  assert.equal(db.workbook.errors['r1:listening:'+q.num].streak,1);
+  assert.equal(Object.keys(db.workbook.xpAwarded).length,1);
+  b.replace({...db,workbook:{}},'clear');
+  assert.equal(Object.keys(b.restore().workbook.errors).length,80);
+});
+test('V9 • Workbook pronunciation, contrast, reading and writing',()=>{
+  const {ctx,db}=fixture(),wb=ctx.NoliWorkbook,r=ctx.WORKBOOK_REVIEWS[0];
+  const wrong=x=>x.answer===0?1:0;
+  wb.answerPron('r1',r.pron.items[0].id,wrong(r.pron.items[0]));
+  wb.answerContrast('r1',0,wrong(r.contrast.items[0]));
+  wb.answerReadingMcq('r1',0,wrong(r.reading.items[0]));
+  ctx.document.getElementById=id=>id.startsWith('wbReadTxt')?{value:'오답'}:null;
+  wb.checkReadingText('r1',r.reading.items.findIndex(x=>x.type==='text'));
+  assert.equal(Object.keys(db.workbook.errors).length,4);
+});
+test('V9 • upgrade V8, stale tab, bad data, storage failure',()=>{
+  const mem=memory();
+  mem.setItem('kla_wb_state_v1',JSON.stringify({lisAns:{r1_1:2}}));
+  mem.setItem('kla_gemini_api_key','private-key');
+  const a=store.create(mem,base),db=a.read(),b=store.create(mem,base),old=b.read();
+  assert.equal(db.workbook.lisAns.r1_1,2);
+  assert.ok(!a.export(db).includes('private-key'));
+  db.workbook.lisAns.r1_1=3;
+  a.save(db);
+  assert.throws(()=>b.save(old));
+  const plain=JSON.parse(a.export(db));
+  delete plain.extra.workbook;
+  a.replace(a.parse(JSON.stringify(plain)),'legacy');
+  assert.equal(a.read().workbook.lisAns.r1_1,3);
+  assert.throws(()=>a.replace({...db,workbook:{lisAns:{bad:'bad'}}},'invalid'));
+  const put=mem.setItem;
+  mem.setItem=(k,v)=>{if(k==='kla_v4_data')throw Error('quota');put(k,v)};
+  assert.throws(()=>a.replace({...db,workbook:{}},'full'));
+  assert.equal(a.read().workbook.lisAns.r1_1,3);
+});
+test('V9 • five repeated words, both orders, only source lesson changes',()=>{
+  const {ctx,db}=fixture(),s=db.stages[0],b=s.books[0],byWord=new Map();
+  for(const l of b.lessons)for(const i of l.items)byWord.set(i.korean,[...(byWord.get(i.korean)||[]),l]);
+  let cases=0;
+  for(const [word,ls] of byWord)if(ls.length===2)for(const order of [ls,[...ls].reverse()]){
+    db.itemReviews={};db.mistakes=[];
+    for(const l of order){
+      ctx.ctx={sid:s.id,bid:b.id,lid:l.id};
+      ctx.ItemReviews.fromRecall({correct:word,state:'wrong'},l);
+      ctx.recordMistake({korean:word,lessonId:l.id});
+    }
+    assert.equal(db.mistakes.length,2);
+    ctx.ItemReviews.syncFromMistake(db.mistakes[0],true);
+    assert.deepEqual(Object.values(db.itemReviews).filter(x=>x.level).map(x=>x.lid),[order[1].id]);
+    cases++;
+  }
+  assert.equal(cases,10);
+});

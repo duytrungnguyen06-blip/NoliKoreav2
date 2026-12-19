@@ -81,6 +81,7 @@ window.reloadDefaultCurriculum = function (showToast = true) {
 
 /* KLA v4.1 catalog.js */
 function render() {
+  window.NoliToday?.render();
   const { sid, bid } = nav;
   renderBreadcrumb();
 

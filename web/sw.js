@@ -1,5 +1,5 @@
 // Service Worker for Korean Learning App PWA
-const CACHE_NAME = 'kla-v8-0-0';
+const CACHE_NAME = 'kla-v9-0-0';
 const AUDIO_CACHE_NAME = 'kla-v3-audio-cache-v1';
 
 const ASSETS = [
@@ -17,7 +17,7 @@ const ASSETS = [
     './ai.js',
     './audio-map.js',
     './curriculum-data.js',
-    './app.js',
+    './app.js', './today.js',
     './v6-bundle.js',
     './modules/actions.js',
     './modules/ai-request.js',
@@ -87,12 +87,25 @@ self.addEventListener('fetch', event => {
         return;
     }
 
+    // Preserve actual HTTP ranges for iOS seeking in downloaded tracks.
     // Dynamic on-demand cache-first strategy for audio tracks (supports SNU 1A, 1B, 2A+ future books)
     if (event.request.url.includes('/audio/') && event.request.url.endsWith('.mp3')) {
         event.respondWith(
             caches.open(AUDIO_CACHE_NAME).then(cache => {
                 return cache.match(event.request).then(cachedResponse => {
-                    if (cachedResponse) return cachedResponse;
+                    if (cachedResponse) {
+                        const range = /^bytes=(\d+)-(\d*)$/.exec(event.request.headers.get('range') || '');
+                        if (!range) return cachedResponse;
+                        return cachedResponse.blob().then(blob => {
+                            const start = Number(range[1]);
+                            const end = Math.min(blob.size-1,range[2]?Number(range[2]):blob.size-1);
+                            if (start > end) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+                            return new Response(blob.slice(start,end+1),{status:206,headers:{
+                                'Content-Type':blob.type || 'audio/mpeg','Accept-Ranges':'bytes',
+                                'Content-Range':'bytes '+start+'-'+end+'/'+blob.size,'Content-Length':String(end-start+1)
+                            }});
+                        });
+                    }
                     return fetch(event.request).then(networkResponse => {
                         if (networkResponse && networkResponse.status === 200) {
                             cache.put(event.request, networkResponse.clone());

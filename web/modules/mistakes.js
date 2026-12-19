@@ -11,13 +11,13 @@ function findSourceItemForMistake(m) {
           if (!it.korean) continue;
           if (it.korean === m.korean || cleanKoreanStr(it.korean) === targetClean) {
             if (matchLesson) return it;
-            if (!fallback) fallback = it;
+            if (!m.lessonId) fallback = fallback === null ? it : false;
           }
         }
       }
     }
   }
-  return fallback;
+  return fallback || null;
 }
 
 function isMistakeAnswerMatch(userInput, m) {
@@ -69,7 +69,7 @@ function recordMistake({ korean, vi, reason, lessonTitle, lessonId }) {
 
   const cleanK = cleanKoreanStr(korean);
   const existingIdx = db.mistakes.findIndex(
-    (m) => cleanKoreanStr(m.korean) === cleanK,
+    (m) => (m.lessonId || null) === (lessonId || null) && cleanKoreanStr(m.korean) === cleanK,
   );
 
   if (existingIdx !== -1) {

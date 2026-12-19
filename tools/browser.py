@@ -31,9 +31,46 @@ def exercise(browser, url, width):
         page.locator('.lesson-card-title').first.click()
     expect(page.locator('#studyModal.active')).to_be_visible()
     page.wait_for_function('!!navigator.serviceWorker.controller')
+    expect(page.locator('#today9 button').first).to_be_visible()
+    page.locator('#packs9 summary').click()
+    pack = page.locator('#packs9 button').first
+    expect(pack).to_be_enabled()
+    pack.click()
+    page.wait_for_function("document.querySelector('#packs9 button').textContent.startsWith('Đã tải')")
     page.context.set_offline(True)
     page.reload()
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)
+    page.evaluate("""async () => {
+        const lessons=db.stages[0].books[0].lessons;
+        const file=AUDIO_MAP[lessons[0].id].tracks[0].file;
+        const r=await fetch(file,{headers:{Range:'bytes=0-31'}});
+        if(r.status!==206 || (await r.arrayBuffer()).byteLength!==32) throw Error('audio range');
+        for(const [i,l] of lessons.entries()){
+          const card=document.querySelectorAll('.lesson-card[data-study]')[i];
+          card.click();
+          if(!document.querySelector('#studyModal.active'))throw Error('open '+l.id);
+          closeStudyModal();
+          const review=WORKBOOK_REVIEWS.find(r=>r.lessons.includes(l.id));
+          const q=review.listening.questions[i];
+          NoliWorkbook.openReview(review.id,'listening');
+          NoliWorkbook.answerListening(review.id,q.num,q.answer===0?1:0);
+          NoliWorkbook.closeReview();
+        }
+    }""")
+    page.reload()
+    expect(page.locator('#errors9 button')).to_have_count(8)
+    page.evaluate("""() => {
+        for(const key of Object.keys(db.workbook.errors)){
+          NoliWorkbook.retry(key);
+          const card=document.getElementById('wb9-'+key);
+          if(!card || card.querySelector('.correct,.wrong'))throw Error('retry '+key);
+          const [rid,,num]=key.split(':');
+          const q=WORKBOOK_REVIEWS.find(r=>r.id===rid).listening.questions.find(q=>q.num===+num);
+          card.querySelectorAll('.wb-choice-chip')[q.answer].click();
+          if(db.workbook.errors[key].streak!==1)throw Error('grade '+key);
+          NoliWorkbook.closeReview();
+        }
+    }""")
     page.close()
     if errors:
         raise RuntimeError(errors)

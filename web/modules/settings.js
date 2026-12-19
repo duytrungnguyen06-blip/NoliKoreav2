@@ -13,7 +13,7 @@ function downloadJSON(text, name) {
 }
 function exportData() {
   StudySession.capture();
-  downloadJSON(dataStore.export(db), `nolikorea-v6-backup-${today()}.json`);
+  downloadJSON(dataStore.export(db), `nolikorea-v9-backup-${today()}.json`);
 }
 function exportRawData() {
   downloadJSON(dataStore.raw(), `korean-recovery-original-${today()}.json`);
@@ -27,7 +27,7 @@ async function importData(e) {
     const next = dataStore.parse(await file.text());
     if (
       !confirm(
-        "Nhập dữ liệu sẽ thay thế giáo trình và tiến độ hiện tại. Một bản khôi phục sẽ được tạo trước khi nhập. Tiếp tục?",
+        (next.workbook ? "" : "Tệp cũ thiếu Workbook. Giữ lại Workbook hiện tại. ") + "Nhập dữ liệu sẽ thay thế giáo trình và tiến độ hiện tại. Một bản khôi phục sẽ được tạo trước khi nhập. Tiếp tục?",
       )
     )
       return;
@@ -73,5 +73,5 @@ function resetAllData() {
       "Xóa giáo trình và tiến độ hiện tại? Ứng dụng sẽ tạo bản khôi phục trước khi xóa.",
     )
   )
-    replaceData({ stages: [] }, "Trước khi xóa dữ liệu");
+    replaceData({ stages: [], workbook: {} }, "Trước khi xóa dữ liệu");
 }

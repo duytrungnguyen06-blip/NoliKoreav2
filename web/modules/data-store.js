@@ -78,6 +78,32 @@
     }
     return value;
   }
+  // A single atomic write now covers the learner and Workbook.
+  function workbook(raw = {}) {
+    safe(raw);
+    object(raw, "Workbook");
+    const out = {version: 1};
+    if (raw.version != null && raw.version !== 1) fail("Phiên bản Workbook chưa hỗ trợ.");
+    for (const field of ["patternsDone","pronAns","lisAns","contrastAns","readAns","readText","xpAwarded","errors"]) {
+      const map = raw[field] ?? {};
+      object(map, field);
+      for (const [key,v] of Object.entries(map)) {
+        if (field === "errors") {
+          object(v, "Lỗi Workbook");
+          if (!/^r[1-4]:(listening|reading|pron|contrast):[0-9]+$/.test(key) ||
+              !Number.isSafeInteger(v.count) || v.count < 1 || !Number.isFinite(v.due) ||
+              ![0,1,2].includes(v.streak)) fail("Lịch Workbook không hợp lệ.");
+        } else if (field === "readText" ? typeof v !== "string" :
+          ["patternsDone","xpAwarded"].includes(field) ? typeof v !== "boolean" :
+          !(Number.isSafeInteger(v) && v >= 0 || field === "readAns" && typeof v === "boolean"))
+          fail("Đáp án Workbook không hợp lệ.");
+      }
+      out[field] = clone(map);
+    }
+    out.lastSection = ["hangul","pattern","review"].includes(raw.lastSection) ? raw.lastSection : "hangul";
+    out.lastPatternLid = typeof raw.lastPatternLid === "string" ? raw.lastPatternLid : "l_snu1a_01";
+    return out;
+  }
   function validate(input) {
     safe(input);
     object(input, "Dữ liệu");
@@ -85,6 +111,7 @@
     if (input.stages.length > 100) fail("Quá nhiều giai đoạn.");
     unique(input.stages);
     const data = removeHanjaAnnotations(clone(input));
+    if (data.workbook !== undefined) data.workbook = workbook(data.workbook);
     const lessonIndex = new Map();
     let count = 0;
     for (const s of data.stages) {
@@ -584,7 +611,7 @@
         legacy = storage.getItem(LEGACY);
       storage.setItem(
         BACKUP,
-        JSON.stringify({ at: new Date().toISOString(), reason, raw, legacy }),
+        JSON.stringify({ at: new Date().toISOString(), reason, raw, legacy, workbook: raw && !raw.includes('"workbook"') ? committed?.workbook : undefined }),
       );
     }
     function read() {
@@ -597,6 +624,10 @@
             : old !== null
               ? parse(old, base)
               : validate(base);
+        if (!data.workbook) {
+          const wb = storage.getItem("kla_wb_state_v1");
+          data.workbook = workbook(wb === null ? {} : JSON.parse(wb));
+        }
         if (raw === null) {
           if (old !== null) snapshot("Chuyển dữ liệu V3/V4");
           storage.setItem(KEY, JSON.stringify(packValidated(data, base)));
@@ -630,7 +661,8 @@
     }
     function replace(data, reason) {
       assertCurrent();
-      const valid = validate(data),
+      const valid = validate({...data, workbook: data.workbook === undefined ?
+        committed?.workbook ?? {} : data.workbook}),
         raw = JSON.stringify(packValidated(valid, base));
       snapshot(reason);
       assertCurrent();
@@ -645,6 +677,7 @@
       const back = JSON.parse(storage.getItem(BACKUP) || "null");
       if (!back) fail("Chưa có bản khôi phục.");
       const data = parse(back.raw ?? back.legacy ?? JSON.stringify(base), base);
+      if (!data.workbook) data.workbook = workbook(back.workbook ?? JSON.parse(storage.getItem("kla_wb_state_v1") || "{}"));
       return replace(data, "Trước khi khôi phục");
     }
     return {

@@ -11,12 +11,15 @@ window.ItemReviews = (() => {
       .filter(([, i]) => itemExists(i) && i.dueAt <= Date.now())
       .sort((a, b) => b[1].lapses - a[1].lapses || a[1].dueAt - b[1].dueAt);
 
+  function uniqueSource(records, source) {
+    const matches = records.filter(r => cleanKoreanStr(r.korean) === cleanKoreanStr(source.korean)
+      && (!(source.lessonId || source.lid) || (r.lessonId || r.lid) === (source.lessonId || source.lid))
+      && (!source.itemId || !r.itemId || r.itemId === source.itemId));
+    return matches.length === 1 ? matches[0] : null;
+  }
   function syncMistakeOutcome(item, rating) {
     if (!db?.mistakes || !item?.korean) return;
-    const cleanTarget = typeof cleanKoreanStr === "function" ? cleanKoreanStr(item.korean) : item.korean.replace(/\s+/g, "");
-    const m = db.mistakes.find(
-      (x) => (typeof cleanKoreanStr === "function" ? cleanKoreanStr(x.korean) : x.korean.replace(/\s+/g, "")) === cleanTarget,
-    );
+    const m = uniqueSource(db.mistakes, item);
     if (!m) return;
     if (rating === "again") {
       m.correctStreak = 0;
@@ -30,10 +33,9 @@ window.ItemReviews = (() => {
   function syncFromMistake(mistake, isCorrect) {
     if (!db || !mistake?.korean) return;
     db.itemReviews ||= {};
-    const cleanTarget = typeof cleanKoreanStr === "function" ? cleanKoreanStr(mistake.korean) : mistake.korean.replace(/\s+/g, "");
-    const found = Object.entries(db.itemReviews).find(
-      ([, rec]) => (typeof cleanKoreanStr === "function" ? cleanKoreanStr(rec.korean) : rec.korean.replace(/\s+/g, "")) === cleanTarget,
-    );
+    const selected = uniqueSource(Object.values(db.itemReviews), mistake);
+    if (!selected) return;
+    const found = Object.entries(db.itemReviews).find(([,rec]) => rec === selected);
     if (found) {
       const [key, rec] = found;
       db.itemReviews[key] = KLAScheduler.recordItem(rec, rec, isCorrect ? "good" : "again");
@@ -55,7 +57,7 @@ window.ItemReviews = (() => {
       { ...ctx, itemId: item.id, korean: item.korean, vi: item.vi },
       rating,
     );
-    syncMistakeOutcome(item, rating);
+    syncMistakeOutcome(db.itemReviews[key], rating);
   }
 
   function render() {
