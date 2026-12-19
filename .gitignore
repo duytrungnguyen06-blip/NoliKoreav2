@@ -5,3 +5,6 @@ pages/
 
 Day_Len_GitHub.bat
 day_len_github.sh
+
+/site/
+__pycache__/

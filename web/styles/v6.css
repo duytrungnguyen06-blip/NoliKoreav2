@@ -1,0 +1,2466 @@
+/* ==========================================================================
+   NoliKorea V6 — UI/UX Fixes, Responsive Polish & Full Light Mode Support
+   ========================================================================== */
+
+/* ── 1. Header Complete Cohesion (Left Brand + Left Nav + Right 4 Actions) */
+.app-header {
+    padding: 14px 32px 0;
+    min-height: auto;
+}
+
+.header-content {
+    grid-template-columns: minmax(175px, 1fr) minmax(150px, 320px) repeat(5, auto);
+    gap: 10px;
+}
+
+/* Top-Left Brand (exact 40px optical height matching Search & Right Pills) */
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-shrink: 0;
+}
+
+.app-brand .app-logo {
+    width: 40px;
+    height: 40px;
+    padding: 3px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.12));
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.app-brand:hover .app-logo {
+    transform: translateY(-1px);
+    border-color: rgba(165, 180, 252, 0.55);
+}
+
+.app-title {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--tx-1);
+}
+
+.app-subtitle {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--tx-2);
+    opacity: 0.85;
+    margin-top: 2px;
+    line-height: 1.1;
+}
+
+/* Left Navigation Bar (4 sleek capsule tabs — zero lopsided badge dead-space) */
+.main-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 6px 0 11px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+.main-nav .nav-btn {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tx-2);
+    font-size: 0.84rem;
+    font-weight: 600;
+    gap: 7px;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.main-nav .nav-btn .nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    opacity: 0.85;
+}
+
+.main-nav .nav-btn .nav-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.main-nav .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--tx-1);
+}
+
+.main-nav .nav-btn.active {
+    background: rgba(129, 140, 248, 0.16);
+    border-color: rgba(129, 140, 248, 0.34);
+    color: var(--accent-bright);
+    box-shadow: none;
+}
+
+.main-nav .nav-btn.active .nav-icon {
+    opacity: 1;
+}
+
+/* Collapse hidden badge so spacing between all 4 nav tabs is 100% symmetrical */
+.main-nav .review-badge:not(.visible) {
+    display: none;
+}
+
+.main-nav .review-badge.visible {
+    margin-left: 2px;
+}
+
+/* Light Mode polish for Left Brand & Left Nav */
+:root[data-theme="light"] .app-brand .app-logo {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(124, 58, 237, 0.06));
+    border-color: rgba(79, 70, 229, 0.22);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
+}
+
+:root[data-theme="light"] .main-nav .nav-btn:hover {
+    background: rgba(28, 25, 23, 0.06);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .main-nav .nav-btn.active {
+    background: rgba(79, 70, 229, 0.1);
+    border-color: rgba(79, 70, 229, 0.26);
+    color: #3730a3;
+}
+
+.header-search-wrap {
+    margin-right: 6px;
+}
+
+.search-input-box {
+    height: 40px;
+    border-radius: 999px;
+    padding: 0 12px;
+}
+
+.header-metrics {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.header-streak-badge,
+.header-xp-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    box-shadow: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.18s ease,
+                border-color 0.18s ease,
+                box-shadow 0.18s ease;
+}
+
+.header-streak-badge {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--tx-1);
+}
+
+.header-streak-badge:hover {
+    transform: translateY(-1px);
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.42);
+}
+
+.header-streak-badge.has-streak {
+    background: rgba(251, 191, 36, 0.12);
+    border-color: rgba(251, 191, 36, 0.48);
+    color: #FDE68A;
+    box-shadow: 0 2px 12px rgba(251, 191, 36, 0.14);
+}
+
+.header-streak-badge .streak-flame,
+.header-xp-badge .xp-icon {
+    font-size: 0.94rem;
+    line-height: 1;
+}
+
+.header-streak-badge .streak-count,
+.header-xp-badge .xp-count {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.header-streak-badge .streak-unit,
+.header-xp-badge .xp-unit {
+    font-size: 0.72rem;
+    color: var(--tx-2);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.header-xp-badge .xp-unit {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.header-xp-badge {
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: #FCD34D;
+}
+
+.header-xp-badge:hover {
+    transform: translateY(-1px);
+    background: rgba(251, 191, 36, 0.16);
+    border-color: rgba(251, 191, 36, 0.52);
+    box-shadow: 0 2px 12px rgba(251, 191, 36, 0.14);
+}
+
+/* Noli AI Companion Pill — exact 40px height matching Streak, XP & Theme */
+.header-ai-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    min-height: 40px;
+    padding: 3px 13px 3px 4px;
+    gap: 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(129, 140, 248, 0.1));
+    border: 1px solid rgba(129, 140, 248, 0.38);
+    color: var(--tx-1);
+    box-shadow: none;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                background 0.18s ease,
+                border-color 0.18s ease,
+                box-shadow 0.18s ease;
+}
+
+.header-ai-btn:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(129, 140, 248, 0.18));
+    border-color: rgba(165, 180, 252, 0.6);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.22);
+    color: var(--tx-1);
+}
+
+.header-ai-btn > .noli-shiba {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgba(165, 180, 252, 0.4);
+}
+
+.header-ai-btn .ai-btn-text {
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+}
+
+/* Circular Theme Toggle — exact 40px × 40px capsule harmony */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--tx-2);
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.18s ease,
+                border-color 0.18s ease,
+                color 0.18s ease;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-hover, rgba(165, 180, 252, 0.4));
+    color: var(--tx-1);
+}
+
+.theme-toggle svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle:hover svg {
+    transform: rotate(18deg);
+}
+
+/* Light Mode polish for the 4 right-side header controls */
+:root[data-theme="light"] .header-streak-badge {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .header-streak-badge:hover {
+    background: rgba(217, 119, 6, 0.09);
+    border-color: rgba(217, 119, 6, 0.35);
+}
+
+:root[data-theme="light"] .header-streak-badge.has-streak {
+    background: rgba(217, 119, 6, 0.12);
+    border-color: rgba(217, 119, 6, 0.42);
+    color: #92400e;
+    box-shadow: 0 2px 10px rgba(217, 119, 6, 0.1);
+}
+
+:root[data-theme="light"] .header-ai-btn {
+    background: rgba(79, 70, 229, 0.08);
+    border-color: rgba(79, 70, 229, 0.28);
+    color: #312e81;
+}
+
+:root[data-theme="light"] .header-ai-btn:hover {
+    background: rgba(79, 70, 229, 0.15);
+    border-color: rgba(79, 70, 229, 0.46);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14);
+    color: #1e1b4b;
+}
+
+:root[data-theme="light"] .header-ai-btn > .noli-shiba {
+    box-shadow: 0 0 0 1.5px rgba(79, 70, 229, 0.28);
+}
+
+:root[data-theme="light"] .theme-toggle {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    color: var(--tx-2);
+}
+
+:root[data-theme="light"] .theme-toggle:hover {
+    background: rgba(28, 25, 23, 0.06);
+    border-color: rgba(28, 25, 23, 0.24);
+    color: var(--tx-1);
+}
+
+/* Header Quick BGM Volume Icon & Popover (twin of .theme-toggle) */
+.header-bgm-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.header-bgm-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    color: var(--tx-2);
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.18s ease,
+                border-color 0.18s ease,
+                color 0.18s ease,
+                box-shadow 0.18s ease;
+}
+
+.header-bgm-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-hover, rgba(165, 180, 252, 0.4));
+    color: var(--tx-1);
+}
+
+.header-bgm-btn svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.header-bgm-btn:hover svg {
+    transform: scale(1.08);
+}
+
+.header-bgm-btn.playing {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: rgba(129, 140, 248, 0.48);
+    color: var(--accent-bright);
+    box-shadow: 0 2px 12px rgba(99, 102, 241, 0.2);
+}
+
+.header-bgm-btn.armed {
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #FCD34D;
+}
+
+.header-bgm-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.header-bgm-btn.playing .header-bgm-dot {
+    opacity: 1;
+    transform: scale(1);
+    animation: pulse-badge 2.2s ease-in-out infinite;
+}
+
+.header-bgm-popover {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 264px;
+    padding: 14px;
+    background: var(--bg-s1);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg, 0 18px 40px rgba(0, 0, 0, 0.42));
+    z-index: 360;
+    animation: fadeIn 0.16s ease;
+}
+
+.header-bgm-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.header-bgm-pop-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--tx-1);
+}
+
+.header-bgm-pop-head .btn {
+    min-height: 30px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+}
+
+.header-bgm-pop-vol {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--tx-2);
+    margin-bottom: 2px;
+}
+
+.header-bgm-vol-val {
+    color: var(--tx-1);
+    font-variant-numeric: tabular-nums;
+}
+
+.header-bgm-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.header-bgm-chip {
+    min-height: 32px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-s2);
+    color: var(--tx-2);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.16s ease;
+}
+
+.header-bgm-chip:hover {
+    color: var(--tx-1);
+    border-color: var(--accent);
+}
+
+.header-bgm-chip.active {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: rgba(129, 140, 248, 0.45);
+    color: var(--accent-bright);
+}
+
+:root[data-theme="light"] .header-bgm-btn {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    color: var(--tx-2);
+}
+
+:root[data-theme="light"] .header-bgm-btn:hover {
+    background: rgba(28, 25, 23, 0.06);
+    border-color: rgba(28, 25, 23, 0.24);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .header-bgm-btn.playing {
+    background: rgba(79, 70, 229, 0.1);
+    border-color: rgba(79, 70, 229, 0.35);
+    color: #3730a3;
+    box-shadow: 0 2px 10px rgba(79, 70, 229, 0.12);
+}
+
+:root[data-theme="light"] .header-bgm-popover {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    box-shadow: 0 16px 38px rgba(28, 25, 23, 0.16);
+}
+
+:root[data-theme="light"] .header-bgm-chip {
+    background: rgba(28, 25, 23, 0.04);
+    border-color: rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="light"] .header-bgm-chip.active {
+    background: rgba(79, 70, 229, 0.12);
+    border-color: rgba(79, 70, 229, 0.35);
+    color: #3730a3;
+}
+
+/* Tablet (768px - 1023px): keep 6-col clean alignment with unified 38px controls */
+@media (max-width: 1023px) and (min-width: 768px) {
+    .app-header {
+        padding: 12px 20px 0;
+    }
+    .app-brand .app-logo {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+    .header-content {
+        grid-template-columns: minmax(140px, 1fr) minmax(120px, 200px) repeat(5, auto);
+        gap: 8px;
+    }
+    .header-search-wrap {
+        margin-right: 4px;
+    }
+    .search-input-box {
+        height: 38px;
+    }
+    .header-metrics {
+        gap: 6px;
+    }
+    .header-streak-badge {
+        display: inline-flex !important;
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+    }
+    .header-xp-badge {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+    }
+    .header-streak-badge .streak-unit,
+    .header-xp-badge .xp-unit {
+        display: none;
+    }
+    .header-ai-btn {
+        height: 38px;
+        min-height: 38px;
+        padding: 3px 11px 3px 4px;
+        gap: 6px;
+    }
+    .header-ai-btn > .noli-shiba {
+        width: 28px;
+        height: 28px;
+    }
+    .header-bgm-btn,
+    .theme-toggle {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        min-height: 38px;
+    }
+}
+
+/* Mobile (<= 767px): clean 2-row header with unified 36px circular/pill controls */
+@media (max-width: 767px) {
+    .app-header {
+        padding: 10px 14px 12px;
+    }
+    .header-content {
+        grid-template-columns: 1fr auto auto auto auto auto !important;
+        gap: 5px !important;
+    }
+    .app-brand {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        min-width: 0;
+        gap: 8px;
+    }
+    .app-brand .app-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+    }
+    .app-title {
+        font-size: 0.94rem;
+    }
+    .app-subtitle {
+        font-size: 0.56rem;
+        letter-spacing: 0.06em;
+    }
+    .header-metrics {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        gap: 5px;
+    }
+    .header-xp-badge {
+        height: 34px;
+        min-height: 34px;
+        padding: 0 8px;
+        font-size: 0.75rem;
+    }
+    .header-xp-badge .xp-unit {
+        display: none;
+    }
+    .header-ai-btn {
+        grid-column: 3 !important;
+        grid-row: 1 !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        padding: 0;
+        gap: 0;
+    }
+    .header-ai-btn > .noli-shiba {
+        width: 26px !important;
+        height: 26px !important;
+    }
+    .header-bgm-wrap {
+        grid-column: 5 !important;
+        grid-row: 1 !important;
+    }
+    .header-bgm-btn {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+    }
+    .header-bgm-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+    .header-bgm-popover {
+        right: -39px;
+        width: min(260px, calc(100vw - 28px));
+    }
+    .theme-toggle {
+        grid-column: 6 !important;
+        grid-row: 1 !important;
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+        min-height: 34px;
+    }
+    .theme-toggle svg {
+        width: 15px;
+        height: 15px;
+    }
+    .header-search-wrap {
+        grid-column: 1 / -1 !important;
+        grid-row: 2 !important;
+        margin-right: 0;
+    }
+    .search-input-box {
+        height: 38px;
+    }
+}
+
+/* ── 2. Z-Index Layering & Floating Audio Player Fix ───────────────────── */
+#floatingAudioPlayer {
+    z-index: 650 !important;
+}
+
+.dialog-open #floatingAudioPlayer {
+    bottom: 18px;
+}
+
+@media (max-width: 767px) {
+    .dialog-open #floatingAudioPlayer {
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: calc(100% - 16px);
+        padding: 0.45rem 0.75rem;
+    }
+}
+
+/* ── 3. XP Toast (Bottom-aligned, matching milestone-toast) ────────────── */
+.xp-toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    background: var(--bg-s1);
+    color: #FCD34D;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow: var(--shadow-lg);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    pointer-events: none;
+    animation: xpToastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.xp-toast small {
+    color: var(--tx-2);
+    font-weight: 400;
+}
+
+.xp-toast-fade {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+@keyframes xpToastIn {
+    0% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(18px) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 767px) {
+    .xp-toast {
+        bottom: calc(92px + env(safe-area-inset-bottom));
+        font-size: 0.84rem;
+        padding: 8px 16px;
+    }
+    .dialog-open .xp-toast {
+        bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+}
+
+/* ── 4. Study Input Unified Top Control Bar ────────────────────────────── */
+.study-input-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1rem;
+    padding: 10px 12px;
+    background: var(--bg-s2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+}
+
+.study-input-controls .translation-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    flex: 1 1 auto;
+}
+
+.study-input-controls .hint-btn {
+    flex: 0 1 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+}
+
+.study-input-controls .tts-toolbar {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .study-input-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .study-input-controls .translation-controls {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .study-input-controls .hint-btn {
+        padding: 6px 4px;
+        font-size: 0.74rem;
+        min-height: 38px;
+    }
+    .study-input-controls .tts-toolbar {
+        justify-content: flex-start;
+    }
+}
+
+/* ── 5. Settings & Mistakes Mobile Ergonomics ──────────────────────────── */
+.inline-link-button {
+    max-width: 540px;
+    width: 100%;
+    gap: 1rem;
+}
+
+.mistake-test-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.mistake-test-input {
+    min-width: 0;
+    flex: 1 1 180px;
+}
+
+/* Mobile horizontal scroll for CD Audio tracks (reduces vertical bloat) */
+@media (max-width: 767px) {
+    .native-audio-tracks {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
+    }
+    .native-track-btn {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
+/* Highlight flash when jumping to a vocabulary item from global search */
+.study-item.search-focus-flash {
+    border-color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+}
+
+/* ── 6. Comprehensive Light Mode Fixes (WCAG AA Contrast) ──────────────── */
+:root[data-theme="light"] {
+    --track-bg: rgba(28, 25, 23, 0.11);
+}
+
+:root[data-theme="light"] .header-xp-badge {
+    background: rgba(217, 119, 6, 0.1);
+    border-color: rgba(217, 119, 6, 0.35);
+    color: #92400e;
+}
+
+:root[data-theme="light"] .header-xp-badge:hover {
+    background: rgba(217, 119, 6, 0.18);
+}
+
+:root[data-theme="light"] .xp-toast {
+    background: #ffffff;
+    color: #92400e;
+    border-color: rgba(217, 119, 6, 0.4);
+    box-shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
+}
+
+/* Light Mode: Search Bar & Highlight */
+:root[data-theme="light"] .search-input-box {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.16);
+}
+
+:root[data-theme="light"] .search-input-box:focus-within {
+    background: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
+}
+
+:root[data-theme="light"] .search-results-dropdown {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    box-shadow: 0 16px 40px rgba(28, 25, 23, 0.15);
+}
+
+:root[data-theme="light"] .search-result-item {
+    border-bottom-color: rgba(28, 25, 23, 0.08);
+}
+
+:root[data-theme="light"] .search-highlight {
+    background: rgba(245, 158, 11, 0.25);
+    color: #78350f;
+}
+
+/* Light Mode: Streak Card & Badges */
+:root[data-theme="light"] .streak-count,
+:root[data-theme="light"] .streak-card-number {
+    color: #b45309;
+}
+
+:root[data-theme="light"] .streak-tracker-card {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.12);
+    box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="light"] .streak-day-col {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.1);
+}
+
+:root[data-theme="light"] .streak-day-col.today {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+:root[data-theme="light"] .streak-day-circle {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.12);
+    color: var(--tx-2);
+}
+
+:root[data-theme="light"] .streak-day-col.studied .streak-day-circle {
+    background: rgba(217, 119, 6, 0.16);
+    border-color: rgba(217, 119, 6, 0.45);
+    color: #92400e;
+    box-shadow: none;
+}
+
+:root[data-theme="light"] .streak-day-col.studied .streak-day-dot {
+    background: #d97706;
+}
+
+:root[data-theme="light"] .streak-total-record {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.1);
+}
+
+/* Light Mode: Input Dialogue Card & Controls */
+:root[data-theme="light"] .input-dialogue-card {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.12);
+    box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="light"] .dialogue-controls-bar {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.1);
+}
+
+:root[data-theme="light"] .dialogue-tool-btn {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.14);
+    color: var(--tx-2);
+}
+
+:root[data-theme="light"] .dialogue-tool-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+:root[data-theme="light"] .dialogue-msg-content {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.1);
+    box-shadow: none;
+}
+
+:root[data-theme="light"] .input-dialogue-bubble.speaker-b .dialogue-msg-content {
+    background: rgba(14, 116, 144, 0.07);
+    border-color: rgba(14, 116, 144, 0.25);
+}
+
+:root[data-theme="light"] .dialogue-vi-text {
+    border-top-color: rgba(28, 25, 23, 0.1);
+}
+
+/* Light Mode: Sentence Anatomy Pills (High Contrast) */
+:root[data-theme="light"] .anatomy-pill.stem {
+    background: rgba(67, 56, 202, 0.09);
+    border-color: rgba(67, 56, 202, 0.28);
+}
+:root[data-theme="light"] .anatomy-pill.stem .ana-hangul {
+    color: #3730a3;
+}
+
+:root[data-theme="light"] .anatomy-pill.particle {
+    background: rgba(126, 34, 206, 0.09);
+    border-color: rgba(126, 34, 206, 0.28);
+}
+:root[data-theme="light"] .anatomy-pill.particle .ana-hangul {
+    color: #6b21a8;
+}
+
+:root[data-theme="light"] .anatomy-pill.ending {
+    background: rgba(14, 116, 144, 0.1);
+    border-color: rgba(14, 116, 144, 0.28);
+}
+:root[data-theme="light"] .anatomy-pill.ending .ana-hangul {
+    color: #0e7490;
+}
+
+:root[data-theme="light"] .anatomy-pill.expr {
+    background: rgba(180, 83, 9, 0.1);
+    border-color: rgba(180, 83, 9, 0.3);
+}
+:root[data-theme="light"] .anatomy-pill.expr .ana-hangul {
+    color: #92400e;
+}
+
+:root[data-theme="light"] .ana-gloss {
+    border-left-color: rgba(28, 25, 23, 0.16);
+}
+
+/* Light Mode: Mistakes Notebook Cards */
+:root[data-theme="light"] .mistake-card {
+    background: #ffffff;
+    border-color: rgba(185, 28, 28, 0.25);
+    box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="light"] .mistake-card.graduated {
+    background: #f0fdf4;
+    border-color: rgba(4, 120, 87, 0.35);
+}
+
+:root[data-theme="light"] .mistake-reason-badge {
+    background: rgba(180, 83, 9, 0.12);
+    color: #92400e;
+    border-color: rgba(180, 83, 9, 0.28);
+}
+
+:root[data-theme="light"] .mistake-test-box {
+    background: var(--bg-s2);
+}
+
+:root[data-theme="light"] .streak-step {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.14);
+}
+
+/* Light Mode: CD Audio Controls & Floating Player */
+:root[data-theme="light"] .native-track-btn,
+:root[data-theme="light"] .audio-speed-btn,
+:root[data-theme="light"] .audio-ctrl-btn,
+:root[data-theme="light"] .floating-ctrl-btn {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.14);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .native-track-btn.active,
+:root[data-theme="light"] .audio-speed-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: none;
+}
+
+:root[data-theme="light"] .audio-ctrl-btn.play-btn,
+:root[data-theme="light"] .floating-ctrl-btn.play {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+:root[data-theme="light"] .floating-audio-player {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(67, 56, 202, 0.28);
+    box-shadow: 0 12px 32px rgba(28, 25, 23, 0.16);
+}
+
+/* Light Mode: Roleplay Modal */
+:root[data-theme="light"] .roleplay-modal-header {
+    background: var(--bg-s2);
+}
+
+:root[data-theme="light"] .roleplay-char-card {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="light"] .roleplay-user-action-box {
+    background: var(--bg-s2);
+    border-color: rgba(67, 56, 202, 0.25);
+}
+
+/* Light Mode: Production Guard & Recall Cards */
+:root[data-theme="light"] .prod-guard-box {
+    background: rgba(217, 119, 6, 0.08);
+    border-color: rgba(217, 119, 6, 0.35);
+}
+
+:root[data-theme="light"] .prod-guard-title,
+:root[data-theme="light"] .prod-guard-badge {
+    color: #92400e;
+}
+
+:root[data-theme="light"] .prod-eval-badge {
+    background: rgba(28, 25, 23, 0.07);
+}
+
+:root[data-theme="light"] .recall-card,
+:root[data-theme="light"] .prod-card {
+    background: #ffffff;
+    box-shadow: var(--shadow-md);
+}
+
+/* Light Mode: Progress Bar Tracks */
+:root[data-theme="light"] .stage-progress-bar,
+:root[data-theme="light"] .book-progress-bar,
+:root[data-theme="light"] .progress-bar,
+:root[data-theme="light"] .study-progress-bar-wrap,
+:root[data-theme="light"] .roleplay-progress-bar-wrap {
+    background: var(--track-bg);
+}
+
+:root[data-theme="light"] .study-item {
+    background: #ffffff;
+}
+
+:root[data-theme="light"] .study-item-vi,
+:root[data-theme="light"] .study-item-en,
+:root[data-theme="light"] .lesson-card-footer {
+    border-top-color: rgba(28, 25, 23, 0.08);
+}
+
+:root[data-theme="light"] .virtual-keyboard {
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -10px 36px rgba(28, 25, 23, 0.14);
+}
+
+/* ==========================================================================
+   FINAL UI FREEZE POLISH (8 Verified Items — Responsive, Light Mode & Scale)
+   ========================================================================== */
+
+/* ── F1. Fix 7 Hover White-Text-on-Light-Bg Issues in Light Mode ───────── */
+:root[data-theme="light"] .btn-back:hover {
+    background: var(--bg-s3);
+    border-color: var(--accent);
+    color: var(--tx-1);
+    box-shadow: var(--shadow-sm);
+}
+
+:root[data-theme="light"] .study-action-btn:hover,
+:root[data-theme="light"] .vk-quick-btn:hover,
+:root[data-theme="light"] .floating-ctrl-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+:root[data-theme="light"] .vk-key:hover {
+    background: var(--bg-s3);
+    border-color: var(--accent);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .vk-btn-icon:hover,
+:root[data-theme="light"] .vk-key-danger:hover {
+    background: rgba(220, 38, 38, 0.14);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* ── F2. Fix Missing Nav Labels (481px–900px) & Exact 768px Parity ─────── */
+@media (max-width: 900px) {
+    .nav-btn span:not(.nav-icon):not(.review-badge) {
+        display: inline !important;
+    }
+    .main-nav .nav-btn {
+        padding: 0 12px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 768px) {
+    .app-subtitle {
+        display: block;
+    }
+    .header-ai-btn .ai-btn-text {
+        display: inline;
+    }
+    .header-ai-btn {
+        width: auto;
+        height: 38px;
+        min-height: 38px;
+        padding: 3px 11px 3px 4px;
+    }
+}
+
+/* ── F3. Clean Curriculum View (Hide Add Stage Card & Future Multi-Book) ─ */
+body:not(.manage-curriculum) .stage-card-add {
+    display: none !important;
+}
+
+@media (min-width: 1024px) {
+    .stage-grid {
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+}
+
+/* ── F4. AI Cancel Button Compact Placement (Visible only while busy) ──── */
+#cancelAIRequest {
+    align-self: center;
+    margin: 4px auto 2px;
+    padding: 5px 14px;
+    min-height: 32px;
+    font-size: 0.78rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+/* ── F5. Mobile Korean Text Readability (<= 600px) ─────────────────────── */
+@media (max-width: 600px) {
+    .study-item {
+        padding: 0.85rem 0.9rem;
+        gap: 0.6rem;
+    }
+    .study-item-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .study-item-korean {
+        font-size: 1.15rem;
+        line-height: 1.55;
+    }
+    .study-item-actions {
+        align-self: flex-end;
+    }
+    .study-item-actions .study-action-btn {
+        min-width: 38px;
+        min-height: 38px;
+        width: 38px;
+        height: 38px;
+    }
+    .dialogue-msg-content {
+        max-width: calc(100% - 46px);
+        padding: 0.65rem 0.8rem;
+    }
+    .dialogue-korean-text {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        font-size: 1.06rem;
+    }
+    .dialogue-actions {
+        align-self: flex-end;
+    }
+    .dialogue-actions .study-action-btn {
+        min-width: 36px;
+        min-height: 36px;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* ── F6. Symmetric 3x2 / 2x3 Progress Stats Grid & Polished dailyStats ─── */
+@media (min-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+#dailyStats {
+    padding: 14px 18px;
+    font-size: 0.86rem;
+    color: var(--tx-2);
+    border-left: 3px solid var(--accent);
+    line-height: 1.6;
+}
+
+/* ── F7. Final 5 Light Mode Contrast & Secondary Button Hover Fixes ────── */
+:root[data-theme="light"] .recall-type-badge.typing {
+    background: rgba(126, 34, 206, 0.1);
+    color: #7e22ce;
+    border-color: rgba(126, 34, 206, 0.28);
+}
+
+:root[data-theme="light"] .roleplay-feedback-badge.excellent {
+    background: rgba(4, 120, 87, 0.12);
+    color: #047857;
+    border-color: rgba(4, 120, 87, 0.3);
+}
+
+:root[data-theme="light"] .roleplay-feedback-badge.good {
+    background: rgba(180, 83, 9, 0.12);
+    color: #92400e;
+    border-color: rgba(180, 83, 9, 0.3);
+}
+
+:root[data-theme="light"] .roleplay-feedback-badge.retry {
+    background: rgba(185, 28, 28, 0.1);
+    color: #b91c1c;
+    border-color: rgba(185, 28, 28, 0.3);
+}
+
+:root[data-theme="light"] .ai-call-btn.btn-call-hangup {
+    background: rgba(220, 38, 38, 0.12);
+    border-color: rgba(220, 38, 38, 0.35);
+    color: #b91c1c;
+}
+
+:root[data-theme="light"] .ai-call-btn.btn-call-hangup:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+:root[data-theme="light"] .speech-badge-score {
+    background: rgba(28, 25, 23, 0.08);
+}
+
+:root[data-theme="light"] .btn-flow-prev,
+:root[data-theme="light"] .ai-sug-chip,
+:root[data-theme="light"] .ai-call-btn {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.14);
+}
+
+:root[data-theme="light"] .btn-secondary:hover,
+:root[data-theme="light"] .icon-btn:hover,
+:root[data-theme="light"] .modal-close:hover,
+:root[data-theme="light"] .nav-btn:hover,
+:root[data-theme="light"] .btn-flow-prev:hover,
+:root[data-theme="light"] .ai-sug-chip:hover,
+:root[data-theme="light"] .ai-call-btn:hover {
+    background: rgba(28, 25, 23, 0.07);
+    color: var(--tx-1);
+}
+
+/* ── F8. Theme-Aware Offline Audio Download Progress Bar ───────────────── */
+.offline-audio-row {
+    margin-top: 14px;
+}
+
+.offline-audio-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.offline-audio-progress {
+    width: 100%;
+    height: 6px;
+    background: var(--track-bg, rgba(255, 255, 255, 0.1));
+    border-radius: 999px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.offline-audio-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--success);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+}
+
+/* ==========================================================================
+   SMART MISTAKE NOTEBOOK (오답노트) POLISH
+   ========================================================================== */
+#mistakesList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+}
+
+@media (max-width: 900px) {
+    #mistakesList {
+        grid-template-columns: 1fr;
+    }
+}
+
+.mistake-card-header {
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mistake-header-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.mistake-fail-badge {
+    padding: 0.14rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.mistake-lesson-source {
+    font-size: 0.74rem;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mistake-streak-wrap {
+    flex-wrap: wrap;
+}
+
+#mistakesView button[onclick="clearGraduatedMistakes()"]:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Fix Light Mode graduated badge color specificity */
+:root[data-theme="light"] .mistake-card.graduated .mistake-reason-badge {
+    background: rgba(4, 120, 87, 0.12);
+    color: #047857;
+    border-color: rgba(4, 120, 87, 0.32);
+}
+
+:root[data-theme="light"] .mistake-fail-badge {
+    background: rgba(185, 28, 28, 0.08);
+    color: #b91c1c;
+    border-color: rgba(185, 28, 28, 0.28);
+}
+
+@media (max-width: 600px) {
+    .mistake-card {
+        padding: 1rem 1.05rem;
+    }
+    .mistake-korean-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .mistake-korean-text {
+        font-size: 1.15rem;
+        line-height: 1.5;
+    }
+    .mistake-actions {
+        align-self: flex-end;
+    }
+    .mistake-actions .study-action-btn,
+    .mistake-actions .icon-btn {
+        min-width: 38px;
+        min-height: 38px;
+        width: 38px;
+        height: 38px;
+    }
+}
+
+/* ==========================================================================
+   V6.0.0 FINAL POLISH — ANIMATIONS, HIDDEN UI & MANAGE MODE
+   ========================================================================== */
+
+/* 10. Missing @keyframes referenced in styles.css */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.55);
+    }
+    50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 0 8px rgba(248, 113, 113, 0);
+    }
+}
+
+/* 8. Make Stage & Book Edit/Delete actions visible on Touch/Mobile in manage-curriculum mode */
+body.manage-curriculum .stage-actions,
+body.manage-curriculum .book-actions {
+    opacity: 1;
+}
+
+/* 9. Light Mode Contrast for CRUD Modals (#stageModal, #bookModal, #lessonModal) */
+:root[data-theme="light"] .form-group input,
+:root[data-theme="light"] .form-group textarea,
+:root[data-theme="light"] .form-group select {
+    background: var(--bg-s1);
+    border-color: rgba(28, 25, 23, 0.18);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .form-group input:focus,
+:root[data-theme="light"] .form-group textarea:focus,
+:root[data-theme="light"] .form-group select:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+}
+
+:root[data-theme="light"] .lesson-item-row {
+    background: var(--bg-s2);
+    border-color: rgba(28, 25, 23, 0.14);
+}
+
+:root[data-theme="light"] .item-fields input {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.18);
+    color: var(--tx-1);
+}
+
+:root[data-theme="light"] .item-fields input:focus {
+    background: #ffffff;
+    border-color: var(--accent);
+}
+
+/* 13. AI Settings actions wrap cleanly on small screens */
+.settings-actions {
+    flex-wrap: wrap;
+}
+
+/* 14. Hidden Notices (#tabConflict, .data-notice) & Content Flags (.content-flag) spacing */
+.data-notice p {
+    margin: 0 0 10px;
+}
+
+.data-notice button {
+    margin: 4px 8px 4px 0;
+}
+
+.content-flag {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.content-flag:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.content-flag p {
+    margin: 0;
+}
+
+/* ==========================================================================
+   BACKGROUND STUDY MUSIC (BGM) SETTINGS PANEL
+   ========================================================================== */
+.bgm-settings-wrap {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.bgm-header-row {
+    gap: 12px;
+}
+
+#bgmToggleBtn.active {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: rgba(129, 140, 248, 0.45);
+    color: var(--accent-bright);
+}
+
+:root[data-theme="light"] #bgmToggleBtn.active {
+    background: rgba(79, 70, 229, 0.12);
+    border-color: rgba(79, 70, 229, 0.35);
+    color: #3730a3;
+}
+
+.bgm-controls-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--bg-s2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.bgm-control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.bgm-control-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--tx-2);
+}
+
+.bgm-select {
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--bg-s1);
+    border: 1px solid var(--border);
+    color: var(--tx-1);
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+.bgm-volume-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+}
+
+.bgm-slider {
+    flex: 1;
+    min-width: 0;
+    height: 6px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+}
+
+.bgm-custom-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: var(--bg-s2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+.bgm-file-name {
+    font-size: 0.8rem;
+    color: var(--tx-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+:root[data-theme="light"] .bgm-controls-grid,
+:root[data-theme="light"] .bgm-custom-row {
+    background: rgba(28, 25, 23, 0.035);
+    border-color: rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="light"] .bgm-select {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.16);
+}
+
+@media (max-width: 600px) {
+    .bgm-controls-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   RECALL V6 ENGINE UPGRADE (LISTENING, CLOZE TRANSLATION, RETRY WRONG)
+   ========================================================================== */
+.recall-type-badge.listening {
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--accent-cyan, #22D3EE);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+}
+
+:root[data-theme="light"] .recall-type-badge.listening {
+    background: rgba(14, 116, 144, 0.1);
+    color: #0e7490;
+    border-color: rgba(14, 116, 144, 0.28);
+}
+
+.recall-listen-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: var(--bg-s2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.recall-listen-btn,
+.recall-listen-slow-btn {
+    border-radius: 999px;
+    min-height: 38px;
+    padding: 0 16px;
+}
+
+.recall-cloze-trans {
+    font-size: 0.88rem;
+    color: var(--tx-2);
+    background: var(--bg-s2);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+:root[data-theme="light"] .recall-listen-box,
+:root[data-theme="light"] .recall-cloze-trans {
+    background: rgba(28, 25, 23, 0.04);
+    border-color: rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="light"] .recall-cloze-trans {
+    border-left-color: var(--accent);
+    color: var(--tx-1);
+}
+
+.recall-score-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.recall-retry-wrong-btn {
+    margin-left: auto;
+    border-radius: 999px;
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    border-color: rgba(248, 113, 113, 0.4);
+    color: var(--danger);
+}
+
+.recall-retry-wrong-btn:hover {
+    background: rgba(248, 113, 113, 0.14);
+    border-color: var(--danger);
+}
+
+/* Recall 12-Card Rounds & Focus Card Mode (Duolingo-style) */
+.recall-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.recall-seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    background: var(--bg-s2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.recall-seg-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--tx-2);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.recall-seg-btn:hover {
+    color: var(--tx-1);
+}
+
+.recall-seg-btn.active {
+    background: var(--accent-soft, rgba(129, 140, 248, 0.2));
+    border-color: rgba(129, 140, 248, 0.4);
+    color: var(--accent-bright);
+}
+
+.recall-bank-note {
+    color: var(--tx-2);
+    font-size: 0.8rem;
+}
+
+.recall-focus-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 14px;
+}
+
+.recall-focus-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--track-bg, rgba(255, 255, 255, 0.08));
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.recall-focus-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--success));
+    border-radius: 999px;
+    transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.recall-focus-indicator {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--tx-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.recall-card.focus-hidden {
+    display: none !important;
+}
+
+.recall-cards-list.focus-mode .recall-card:not(.focus-hidden) {
+    animation: fadeIn 0.2s ease;
+}
+
+.recall-focus-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.recall-focus-nav .btn {
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.recall-round-summary {
+    margin-top: 18px;
+    animation: fadeIn 0.25s ease;
+}
+
+.recall-summary-card {
+    padding: 22px 20px;
+    border-radius: 18px;
+    background: var(--bg-s2);
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    text-align: center;
+}
+
+.recall-summary-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--success);
+    font-size: 0.84rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.recall-summary-score {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--tx-1);
+    margin-bottom: 6px;
+}
+
+.recall-summary-sub {
+    font-size: 0.88rem;
+    color: var(--tx-2);
+    margin: 0 auto 16px;
+    max-width: 500px;
+    line-height: 1.55;
+}
+
+.recall-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+:root[data-theme="light"] .recall-seg-group {
+    background: rgba(28, 25, 23, 0.05);
+    border-color: rgba(28, 25, 23, 0.12);
+}
+
+:root[data-theme="light"] .recall-seg-btn.active {
+    background: #ffffff;
+    border-color: rgba(79, 70, 229, 0.28);
+    color: #3730a3;
+    box-shadow: 0 2px 6px rgba(28, 25, 23, 0.08);
+}
+
+:root[data-theme="light"] .recall-summary-card {
+    background: #ffffff;
+    border-color: rgba(79, 70, 229, 0.24);
+    box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08);
+}
+
+:root[data-theme="light"] .recall-summary-badge {
+    background: rgba(4, 120, 87, 0.1);
+    color: #047857;
+}
+
+@media (max-width: 600px) {
+    .recall-mode-bar {
+        gap: 8px;
+    }
+    .recall-seg-group {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .recall-seg-btn {
+        flex: 1;
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 0.74rem;
+    }
+    .recall-focus-nav .btn {
+        flex: 1;
+    }
+}
+
+/* ==========================================================================
+   BOOK CONTEXT CONVERSATION BAR (OFFLINE NOLI · NO API KEY NEEDED)
+   ========================================================================== */
+.ai-context-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--bg-s2);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.ai-lesson-select {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--bg-s1);
+    border: 1px solid var(--border);
+    color: var(--tx-1);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ai-context-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.ai-context-pill {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(129, 140, 248, 0.35);
+    background: rgba(129, 140, 248, 0.14);
+    color: var(--accent-bright);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+
+.ai-context-pill:hover {
+    background: rgba(129, 140, 248, 0.24);
+}
+
+.ai-context-pill.offline {
+    border-color: rgba(52, 211, 153, 0.38);
+    background: rgba(52, 211, 153, 0.12);
+    color: var(--success);
+}
+
+.ai-context-pill.hint {
+    border-color: rgba(251, 191, 36, 0.35);
+    background: rgba(251, 191, 36, 0.1);
+    color: #FCD34D;
+}
+
+:root[data-theme="light"] .ai-context-bar {
+    background: rgba(28, 25, 23, 0.035);
+    border-bottom-color: rgba(28, 25, 23, 0.1);
+}
+
+:root[data-theme="light"] .ai-lesson-select {
+    background: #ffffff;
+    border-color: rgba(28, 25, 23, 0.16);
+}
+
+:root[data-theme="light"] .ai-context-pill {
+    border-color: rgba(79, 70, 229, 0.28);
+    background: rgba(79, 70, 229, 0.09);
+    color: #3730a3;
+}
+
+:root[data-theme="light"] .ai-context-pill.offline {
+    border-color: rgba(4, 120, 87, 0.28);
+    background: rgba(4, 120, 87, 0.1);
+    color: #047857;
+}
+
+:root[data-theme="light"] .ai-context-pill.hint {
+    border-color: rgba(180, 83, 9, 0.28);
+    background: rgba(217, 119, 6, 0.1);
+    color: #92400e;
+}
+
+@media (max-width: 540px) {
+    .ai-context-bar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 10px;
+        gap: 6px;
+    }
+    .ai-context-actions {
+        justify-content: space-between;
+    }
+    .ai-context-pill {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   CONSOLIDATED UX PERFECTION V6 (Keyboard Compact, Sticky Tabs & Recall Summary)
+   ========================================================================== */
+
+/* ── 1. Compact Korean Virtual Keyboard (-35% height & auto-scroll offset) ── */
+:root {
+    --vk-height: 220px;
+}
+
+.virtual-keyboard {
+    width: min(780px, 100vw) !important;
+    padding: 0.45rem 0.65rem 0.65rem !important;
+    border-radius: var(--r-xl) var(--r-xl) 0 0 !important;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.65), 0 0 25px rgba(99, 102, 241, 0.25) !important;
+}
+
+.vk-header {
+    padding-bottom: 0.4rem !important;
+    margin-bottom: 0.4rem !important;
+    gap: 0.6rem !important;
+}
+
+.vk-body {
+    gap: 4px !important;
+}
+
+.vk-row {
+    gap: 4px !important;
+}
+
+.vk-key {
+    height: 35px !important;
+    padding: 0 2px !important;
+    border-radius: 6px !important;
+}
+
+.vk-row:first-child .vk-key {
+    height: 31px !important;
+}
+
+.vk-key-main {
+    font-size: 1.02rem !important;
+}
+
+.vk-key-en {
+    font-size: 0.56rem !important;
+    top: 2px !important;
+    left: 3px !important;
+}
+
+.vk-key-alt {
+    font-size: 0.60rem !important;
+    top: 2px !important;
+    right: 3px !important;
+}
+
+.vk-footer {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+    .virtual-keyboard {
+        padding: 0.35rem 0.4rem 0.5rem !important;
+    }
+    .vk-key {
+        height: 33px !important;
+    }
+    .vk-row:first-child .vk-key {
+        height: 29px !important;
+    }
+    .vk-key-main {
+        font-size: 0.95rem !important;
+    }
+}
+
+/* Dynamic Scroll Offset when Virtual Keyboard is Open */
+body.keyboard-open {
+    --current-vk-offset: var(--vk-height, 220px);
+}
+
+body.keyboard-open #studyModal .study-body,
+body.keyboard-open #dailyModal .modal-body,
+body.keyboard-open #mistakesView,
+body.keyboard-open #aiChatView,
+body.keyboard-open #rolePlayModal .modal-body,
+body.keyboard-open .main-content {
+    padding-bottom: calc(var(--current-vk-offset, 220px) + 36px) !important;
+}
+
+/* Live Input Mirror Bar in Virtual Keyboard Header */
+.vk-live-preview {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+    background: var(--bg-s2);
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    overflow: hidden;
+}
+
+.vk-live-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.vk-live-text-wrapper {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow: hidden;
+}
+
+.vk-live-value {
+    color: var(--tx-1);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vk-live-value.empty {
+    color: var(--tx-3);
+    font-weight: 400;
+    font-style: italic;
+}
+
+.vk-live-composing {
+    color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.15);
+    padding: 0 4px;
+    border-radius: 3px;
+    font-weight: 700;
+}
+
+.vk-live-cursor {
+    animation: blinkCursor 1s step-end infinite;
+    color: var(--accent-bright);
+    font-weight: 700;
+}
+
+@keyframes blinkCursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+.vk-header-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    min-height: 28px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: opacity 0.15s ease;
+}
+
+.vk-header-submit-btn:hover {
+    opacity: 0.9;
+}
+
+/* ── 2. Redesigned Sticky Study Tabs (Phương án A: Khóa dính liền khít đáy Header khi cuộn) ── */
+#studyModal .study-tabs,
+.study-tabs {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 45 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: calc(100% + 64px) !important;
+    max-width: calc(100% + 64px) !important;
+    margin: 0 -32px 20px -32px !important;
+    padding: 8px 32px !important;
+    border-radius: 0 !important;
+    background: var(--bg-s1) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-top: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+:root[data-theme="light"] #studyModal .study-tabs,
+:root[data-theme="light"] .study-tabs {
+    background: #ffffff !important;
+    border-bottom-color: rgba(79, 70, 229, 0.16) !important;
+    box-shadow: 0 3px 12px rgba(28, 25, 23, 0.06) !important;
+}
+
+#studyModal .study-tab,
+.study-tab {
+    flex: 0 1 180px !important;
+    min-width: 0 !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 16px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: var(--tx-2) !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#studyModal .study-tab:hover,
+.study-tab:hover {
+    color: var(--tx-1) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+:root[data-theme="light"] #studyModal .study-tab:hover,
+:root[data-theme="light"] .study-tab:hover {
+    background: rgba(0, 0, 0, 0.04) !important;
+}
+
+#studyModal .study-tab.active,
+.study-tab.active {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(129, 140, 248, 0.18)) !important;
+    color: #ffffff !important;
+    border-color: rgba(129, 140, 248, 0.45) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 10px rgba(99, 102, 241, 0.28) !important;
+}
+
+:root[data-theme="light"] #studyModal .study-tab.active,
+:root[data-theme="light"] .study-tab.active {
+    background: linear-gradient(135deg, #4F46E5, #6366F1) !important;
+    color: #ffffff !important;
+    border-color: #4F46E5 !important;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3) !important;
+}
+
+@media (max-width: 600px) {
+    #studyModal .modal-body .study-tabs,
+    .study-body > .study-tabs {
+        width: 100% !important;
+        margin: 0 0 14px 0 !important;
+        padding: 6px 10px !important;
+        gap: 4px !important;
+    }
+    #studyModal .study-tab,
+    .study-tab {
+        flex: 1 1 0 !important;
+        padding: 0 8px !important;
+        font-size: 0.78rem !important;
+        min-height: 33px !important;
+        height: 33px !important;
+    }
+}
+
+/* ── 3. Recall Dedicated Summary View ── */
+.recall-summary-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 580px;
+    margin: 12px auto 28px;
+    animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.recall-viewing-summary .recall-exercises-grid,
+.recall-viewing-summary .recall-card,
+.recall-viewing-summary .recall-filter-bar {
+    display: none !important;
+}
+
+.recall-summary-card {
+    width: 100%;
+    padding: 28px 24px !important;
+    border-radius: 24px !important;
+    background: var(--bg-s1) !important;
+    border: 1px solid rgba(129, 140, 248, 0.3) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.15) !important;
+    text-align: center !important;
+}
+
+:root[data-theme="light"] .recall-summary-card {
+    background: #ffffff !important;
+    border-color: rgba(79, 70, 229, 0.25) !important;
+    box-shadow: 0 12px 32px rgba(28, 25, 23, 0.08) !important;
+}
+
+.recall-summary-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 18px !important;
+    border-radius: 999px !important;
+    background: rgba(52, 211, 153, 0.16) !important;
+    color: var(--success) !important;
+    font-size: 0.88rem !important;
+    font-weight: 700 !important;
+    margin-bottom: 12px !important;
+}
+
+.recall-summary-score {
+    font-size: 1.65rem !important;
+    font-weight: 800 !important;
+    color: var(--tx-1) !important;
+    margin-bottom: 8px !important;
+    letter-spacing: -0.01em !important;
+}
+
+.recall-summary-sub {
+    font-size: 0.92rem !important;
+    color: var(--tx-2) !important;
+    margin: 0 auto 20px !important;
+    max-width: 460px !important;
+    line-height: 1.6 !important;
+}
+
+.recall-summary-actions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+}
+
+.recall-summary-actions .btn {
+    min-height: 40px !important;
+    padding: 8px 18px !important;
+    border-radius: 12px !important;
+    font-weight: 600 !important;
+}
