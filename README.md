@@ -1,4 +1,4 @@
-# NoliKorea · 9.0.0 · Seoul 1A
+# NoliKorea · 9.0.5 · Seoul 1A
 
 Ứng dụng học tiếng Hàn Seoul 1A với 8 bài, 224 mục, Workbook, luyện nghe và ôn tập. Tiến độ được lưu trên thiết bị. Gemini là tùy chọn.
 
@@ -44,3 +44,19 @@ Chỉ job deploy trên `main` có quyền xuất bản. Xem [lịch sử chạy]
 ## Nghiệm thu phát hành
 
 Thử trên Safari iPhone đã cài PWA và Chrome Android với hồ sơ thử. Mở V8, lưu một bài dở và đáp án Workbook, xuất dữ liệu. Nhận cập nhật khi đóng màn học, kiểm tra tiến độ và tải audio. Chuyển chế độ máy bay, làm bài, đóng và mở lại. Kiểm tra lịch và XP sau khi nhập bản sao V9 vào hồ sơ sạch. Thử Gemini riêng bằng khóa thử. Không ghi khóa vào log. Nếu phải quay lại V8, hoàn tác mã và khôi phục bản sao trước nâng cấp trên hồ sơ thử trước khi sử dụng dữ liệu thật.
+
+## Kế hoạch giao diện 9.0.1
+
+1. **Hôm nay và điều hướng**. Năm đích chính dùng chung thanh bên trên máy tính và thanh dưới trên điện thoại. Cài đặt ở Cá nhân. Đổi giao diện theo sở thích đã lưu.
+2. **Học từng mục**. Chọn Bắt đầu học hoặc Giáo trình → một bài → Học từng mục. Thử nghe, nói, đánh dấu, chuyển mục, xem danh sách và mở lại. Vị trí đọc theo mã mục nằm trong reading9 của dữ liệu bổ sung. Việc xem thẻ không ghi điểm hoặc đổi lịch ôn. Mục cuối chuyển sang Ghi nhớ.
+3. **Luyện tập và ôn**. Từ Hôm nay có thể mở nghe, nói, bài tập hoặc xem câu sai. Trong Workbook, phát audio trước khi đặt A rồi B cách nhau ít nhất nửa giây. Chọn Tắt lặp để nghe tiếp. Dùng tốc độ 0,5× đến 1,25×.
+4. **Kiểm thử**. Chạy npm test và tools/browser.py với hồ sơ mới, dữ liệu V8, màn hình 320, 390 và 1280 px. Kiểm tra lại Bài 6 khi ngoại tuyến, chuyển tối, lưu mục, chuyển sang Ghi nhớ và mở lại. Trước phát hành, kiểm tra cảm ứng, quyền micro và bàn phím trên điện thoại thật. Hoàn tác bằng bản 9.0.0 sau khi xuất dữ liệu.
+
+Hình minh họa được tạo riêng cho tám chủ đề Seoul 1A. Mẫu câu lấy từ dữ liệu bài, tùy mục có thể chỉ có cụm từ. Chưa căn thời gian từng câu trong bản thu.
+
+## Studio 9.0.2 đến 9.0.5
+
+- 9.0.2 thêm minh họa cho thẻ bài và hiệu ứng ngắn theo tùy chọn giảm chuyển động của hệ điều hành.
+- 9.0.3 mở luyện nói, đề nghe theo nhóm bài và tải audio từ Giáo trình. Trong Workbook, mở Chọn câu để xem kết quả hoặc chuyển đến câu chưa làm.
+- 9.0.4 thêm chuyển câu, nghe lại, tạm dừng, tốc độ và khoảng nghỉ cho Shadowing. Tiếp tục phát lại từ đầu câu đang nghe.
+- 9.0.5 hiển thị ngày học trong tuần gần nhất, cấp tiếp theo và phụ kiện Noli trong Tiến độ.

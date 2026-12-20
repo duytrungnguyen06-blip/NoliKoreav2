@@ -21,11 +21,51 @@ def exercise(browser, url, width):
     page.route('https://**', lambda route: route.abort())
     page.add_init_script("""if (!localStorage.getItem("kla_v4_data")) localStorage.setItem("kla_wb_state_v1",JSON.stringify({lisAns:{r4_20:1}}))""")
     page.goto(url)
+    def nav(view):
+        page.locator(f'.nav-btn[data-view="{view}"]:visible').click()
+        expect(page.locator(f'#{view}View')).to_be_visible()
+
+    def check_width():
+        layout = page.evaluate("""() => {
+          const items = [...document.querySelectorAll('.view.active *,header *,nav *')];
+          return [document.querySelector('.view.active').id, innerWidth, document.documentElement.scrollWidth,
+            items.filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,7).map(e=>[e.tagName,e.className.toString(),e.getBoundingClientRect().right])];
+        }""")
+        print('Layout',layout,flush=True)
+        assert layout[2] <= width+1, layout
+
+    check_width()
+    expect(page.locator('#today9 .cover')).to_be_visible()
+    expect(page.locator('.nav-btn:visible')).to_have_count(5)
+    page.locator('#today9 .go9').click()
+    expect(page.locator('#focus9')).to_be_visible()
+    page.locator('#focus9 .go9').click()
+    word = page.locator('#focus9 h2').inner_text()
+    page.locator('#focus9 [data-act=fav]').click()
+    expect(page.locator('#focus9 [data-act=fav]')).to_have_attribute('aria-pressed','true')
+    page.reload()
+    page.locator('#today9 .go9').click()
+    expect(page.locator('#focus9 h2')).to_have_text(word)
+    page.locator('#focus9 [data-act=exit]').click()
+    for view in ['practice','review','progress','curriculum']:
+        nav(view)
+        check_width()
+        if view == 'progress':
+            expect(page.locator('#milestones progress')).to_be_visible()
+    expect(page.locator('.lesson-links9 [data-pack]')).to_have_count(8)
+    page.locator('.lesson-links9').first.locator('button').nth(1).click()
+    expect(page.locator('.qmap9')).to_be_visible()
+    page.locator('.qmap9 summary').click()
+    expect(page.locator('.qmap9 details button')).to_have_count(20)
+    page.locator('.qmap9 details button').last.click()
+    expect(page.locator('.wb-q-card:focus')).to_be_visible()
+    page.evaluate('NoliWorkbook.closeReview()')
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)
     page.locator('.wb-hub-btn').first.click()
     expect(page.locator('#wbHubTabs .wb-hub-tab').first).to_be_visible()
     page.reload()
-    if width > 800:
+    nav('curriculum')
+    if width > 900:
         page.locator('#globalSearchInput').fill('안녕하세요')
         page.locator('.search-result-item').first.click()
     else:
@@ -33,7 +73,7 @@ def exercise(browser, url, width):
     expect(page.locator('#studyModal.active')).to_be_visible()
     page.evaluate("closeStudyModal()")
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    expect(page.locator('#today9 button').first).to_be_visible()
+    nav('curriculum')
     page.locator('#packs9 summary').click()
     pack = page.locator('#packs9 button').first
     expect(pack).to_be_enabled()
@@ -42,6 +82,7 @@ def exercise(browser, url, width):
     page.context.set_offline(True)
     page.reload()
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)
+    nav('curriculum')
     page.evaluate("""async () => {
         const lessons=db.stages[0].books[0].lessons;
         const file=AUDIO_MAP[lessons[0].id].tracks[0].file;
@@ -60,6 +101,7 @@ def exercise(browser, url, width):
         }
     }""")
     page.reload()
+    nav('review')
     assert page.evaluate("db.workbook.lisAns.r4_20") == 1
     expect(page.locator('#errors9 button')).to_have_count(8)
     page.evaluate("""() => {
@@ -74,6 +116,26 @@ def exercise(browser, url, width):
           NoliWorkbook.closeReview();
         }
     }""")
+    # Real textbook item and session handoff on an offline profile.
+    nav('curriculum')
+    page.evaluate("SeoulUI.setTheme('dark')")
+    page.locator('.lesson-card-title').nth(5).click()
+    page.locator('.focus-entry').click()
+    for i in range(8):
+        page.locator('#focus9 .go9').click()
+    expect(page.locator('#focus9 h2')).to_have_text('사과')
+    expect(page.locator('#focus9 .scene')).to_be_visible()
+    assert page.evaluate("document.querySelector('#focus9 .reader').scrollWidth<=innerWidth")
+    page.evaluate("""() => {
+        for(let i=9;i<28;i++)document.querySelector('#focus9 .go9').click();
+    }""")
+    page.locator('#focus9 .go9').click()
+    expect(page.locator('#recallTab.active')).to_be_visible()
+    page.evaluate('closeStudyModal()')
+    page.reload()
+    expect(page.locator('#today9 .cover h2')).to_have_text('Mua sắm')
+    page.locator('#today9 .go9').click()
+    expect(page.locator('#recallTab.active')).to_be_visible()
     page.close()
     if errors:
         raise RuntimeError(errors)
@@ -86,7 +148,7 @@ with TemporaryDirectory() as root, sync_playwright() as p:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             browser = p.chromium.launch(channel='chrome')
-            for width in (1280, 390):
+            for width in (1280, 390, 320):
                 exercise(browser, f'http://127.0.0.1:{server.server_port}/NoliKoreav2/', width)
             browser.close()
         finally:

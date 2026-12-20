@@ -112,6 +112,14 @@
     unique(input.stages);
     const data = removeHanjaAnnotations(clone(input));
     if (data.workbook !== undefined) data.workbook = workbook(data.workbook);
+    if (data.reading9 !== undefined) {
+      object(data.reading9, "Vị trí đọc");
+      for (const cursor of Object.values(data.reading9)) {
+        object(cursor, "Mục đọc");
+        id(cursor.id);
+        if (!Number.isFinite(cursor.at) || cursor.at < 0) fail("Thời gian đọc không hợp lệ.");
+      }
+    }
     const lessonIndex = new Map();
     let count = 0;
     for (const s of data.stages) {

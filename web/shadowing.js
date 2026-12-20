@@ -351,6 +351,7 @@ window.NoliShadowing = (() => {
   // ─── Adaptive Duration-Aware Shadowing Runner ──────────────────────
   const runner = {
     active: false,
+    paused: false, rate: null, gapFactor: 1,
     mode: 'echo', // 'echo' | 'chase' | 'blind'
     loopOne: false,
     items: [],
@@ -370,6 +371,7 @@ window.NoliShadowing = (() => {
   }
 
   function stopRunner() {
+    runner.paused = false;
     runner.active = false;
     runner.gen++;
     if (runner.timerId) {
@@ -482,7 +484,7 @@ window.NoliShadowing = (() => {
 
     const scheduleNext = (meta) => {
       if (!runner.active || gen !== runner.gen) return;
-      const pauseMs = computeAdaptivePauseMs(entry.text, meta?.duration || 0, runner.mode);
+      const pauseMs = runner.gapFactor * computeAdaptivePauseMs(entry.text, meta?.duration || 0, runner.mode);
       runner.timerId = setTimeout(() => {
         if (!runner.active || gen !== runner.gen) return;
         if (!runner.loopOne) runner.index++;
@@ -491,10 +493,11 @@ window.NoliShadowing = (() => {
     };
 
     window.KoreanVoice?.speak?.(entry.text, {
-      sequence: true,
+      sequence: true, rate: runner.rate || undefined,
       ...(entry.voiceGender ? { voiceGender: entry.voiceGender } : {}),
       onEnd: scheduleNext,
       onError: () => {
+        if (!runner.active || gen !== runner.gen) return;
         runner.timerId = setTimeout(() => {
           if (!runner.active || gen !== runner.gen) return;
           if (!runner.loopOne) runner.index++;
@@ -532,13 +535,45 @@ window.NoliShadowing = (() => {
 
   function jumpRunner(idx) {
     if (!runner.active || idx < 0 || idx >= runner.items.length) return;
-    if (runner.timerId) {
-      clearTimeout(runner.timerId);
-      runner.timerId = null;
-    }
-    window.KoreanVoice?.tts?.stop?.();
+    runner.paused = false;
+    interrupt();
     runner.index = idx;
-    stepRunner(++runner.gen);
+    stepRunner(runner.gen);
+  }
+
+  function interrupt() {
+    runner.gen++;
+    clearTimeout(runner.timerId);
+    runner.timerId = null;
+    window.KoreanVoice?.tts?.stop?.();
+  }
+
+  function togglePause() {
+    if (!runner.active) return;
+    if (runner.paused) return jumpRunner(runner.index);
+    runner.paused = true;
+    interrupt();
+    runner.onProgress?.(runner.index, runner.items[runner.index], runner);
+  }
+
+  function transport() {
+    if (!runner.active) return '';
+    const i = runner.index, n = runner.items.length;
+    const jump = (idx,label) => '<button type="button" '+(idx<0||idx>=n?'disabled':'')+' onclick="NoliShadowing.jumpRunner('+idx+')">'+label+'</button>';
+    const options = (values,current) => values.map(v=>'<option value="'+v+'" '+(current===v?'selected':'')+'>'+(v?v+'×':'Theo cài đặt')+'</option>').join('');
+    return `<div class="shadow-controls9">
+      <strong>${i+1}/${n}</strong>${jump(i-1,'Trước')}
+      <button type="button" onclick="NoliShadowing.togglePause()">${runner.paused?'Tiếp tục':'Tạm dừng'}</button>
+      ${jump(i,'Nghe lại')}${jump(i+1,'Sau')}
+      <label>Tốc độ <select onchange="NoliShadowing.setPace('rate',this.value)">${options([0,0.75,0.9,1,1.2],runner.rate||0)}</select></label>
+      <label>Nghỉ <select onchange="NoliShadowing.setPace('gapFactor',this.value)">${options([0.5,1,1.5,2],runner.gapFactor)}</select></label>
+    </div>`;
+  }
+
+  function setPace(key, value) {
+    if (key==='rate') runner.rate=Number(value)||null;
+    if (key==='gapFactor') runner.gapFactor=Number(value)||1;
+    if (runner.active && !runner.paused) jumpRunner(runner.index);
   }
 
   function stopAll() {
@@ -571,7 +606,7 @@ window.NoliShadowing = (() => {
     stopRunner,
     setRunnerMode,
     setRunnerLoopOne,
-    jumpRunner,
+    jumpRunner, togglePause, transport, setPace,
     getRunnerState: () => ({ ...runner }),
     stopAll,
     cleanupAll,

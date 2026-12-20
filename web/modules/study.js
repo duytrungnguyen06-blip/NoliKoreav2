@@ -136,7 +136,8 @@ function renderVocabShadowBar(activeText = "") {
         <button type="button" class="input-subpill" onclick="stopVocabShadowing()">⏹️ Dừng</button>
       </div>
     </div>
-    ${activeText ? `<div class="shadow-active-caption">Đang nhại: <b>${esc(activeText)}</b></div>` : ""}
+    ${window.NoliShadowing.transport()}
+    ${activeText && mode !== "blind" ? `<div class="shadow-active-caption">Đang nhại: <b>${esc(activeText)}</b></div>` : ""}
     <div class="hidden" id="vocabShadowCompare"></div>
   `;
 }
@@ -571,7 +572,8 @@ function renderDialogueShadowBar(lid, activeText = "") {
         ${window.NoliShadowing?.isRecorderSupported?.() ? `<button type="button" class="input-subpill" onclick="recordDiagShadowItem('${lid}')">🎤 Thu câu</button>` : ""}
       </div>
     </div>
-    ${activeText ? `<div class="shadow-active-caption">Đang nhại: <b>${esc(activeText)}</b></div>` : ""}
+    ${window.NoliShadowing.transport()}
+    ${activeText && mode !== "blind" ? `<div class="shadow-active-caption">Đang nhại: <b>${esc(activeText)}</b></div>` : ""}
     <div class="hidden" id="diagShadowCompare"></div>
   `;
 }

@@ -436,6 +436,10 @@ function renderLessons(sid, bid) {
       statusText = "Chưa có nội dung";
     }
 
+    const review = bid === 'b1a' && window.WORKBOOK_REVIEWS?.find(r=>r.lessons.includes(l.id));
+    const readingId = db.reading9?.[JSON.stringify([sid,bid,l.id])]?.id;
+    const pos = items.findIndex(i=>i.id===readingId);
+    const artIndex = Object.keys(window.WORKBOOK_PATTERNS || {}).indexOf(l.id);
     renderedCount++;
     html += `
         <div class="lesson-card ${statusClass}" data-study="${sid}|${bid}|${l.id}">
@@ -448,7 +452,16 @@ function renderLessons(sid, bid) {
                     <button class="icon-btn danger" onclick="event.stopPropagation();deleteLesson('${sid}','${bid}','${l.id}')" title="Xóa">🗑️</button>
                 </div>
             </div>
-            <div class="lesson-card-title">${esc(l.title)}</div>
+            <div class="lesson-name9">
+              ${review && artIndex>=0 && artIndex<8 ? '<span class="scene" aria-hidden="true" style="background-position:'+artIndex%3*50+'% '+Math.floor(artIndex/3)*50+'%"></span>' : ''}
+              <div class="lesson-card-title">${esc(l.title)}</div>
+            </div>
+            ${pos<0 ? '' : `<label class="read9">Đọc đến mục ${pos+1}/${itemCount}<progress max="${itemCount}" value="${pos+1}"></progress></label>`}
+            ${review ? `<div class="lesson-links9">
+              <button type="button" onclick="event.stopPropagation();NoliWorkbook.openHub('pattern',{lessonId:'${l.id}'})">Nói</button>
+              <button type="button" onclick="event.stopPropagation();NoliWorkbook.openReview('${review.id}','listening')">Đề nghe ${review.id.slice(1)}</button>
+              <button type="button" data-pack="${l.id}" onclick="event.stopPropagation();NoliToday.download(this)">Tải audio</button>
+            </div>` : ''}
             <div class="lesson-card-footer">
                 <span class="lesson-review-date">${itemCount} mục</span>
                 <span class="lesson-start-cta" aria-hidden="true">→</span>
@@ -467,6 +480,7 @@ function renderLessons(sid, bid) {
   }
 
   $("lessonList").innerHTML = html;
+  window.NoliToday?.syncPacks();
 }
 
 // ═══════════════════════════════════════════════════

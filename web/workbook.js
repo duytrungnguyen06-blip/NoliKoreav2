@@ -114,11 +114,35 @@ window.NoliWorkbook = (() => {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  let loop = null;
+  function loopSegment(btn) {
+    const player = window.KoreanVoice?.nativeAudio;
+    const file = btn.closest('.wb-audio-box').dataset.file;
+    if (!player || player.currentTrack !== file) return;
+    const now = player.getCurrentTime();
+    if (!loop || loop.file !== file) loop = {file, start:now};
+    else if (loop.end != null) loop = null;
+    else if (now >= loop.start + 0.5) {
+      loop.end = now;
+      player.seek(loop.start);
+    } else {
+      btn.textContent = 'B sau A ≥ 0,5s';
+      return;
+    }
+    syncAudioDom();
+  }
   function syncAudioBox(box, ev = 'sync') {
     const player = window.KoreanVoice?.nativeAudio;
     if (!box || !player) return;
     const file = box.dataset.file;
     const isCurrent = player.currentTrack === file;
+    const loopBtn = box.querySelector('.wb-loop');
+    if (loopBtn) {
+      loopBtn.disabled = !isCurrent;
+      const segment = isCurrent && loop?.file === file ? loop : null;
+      loopBtn.textContent = !segment ? 'Đặt A' : segment.end == null ? 'Đặt B' : 'Tắt lặp';
+      loopBtn.title = segment ? 'Từ ' + fmtTime(segment.start) + (segment.end == null ? '' : ' đến ' + fmtTime(segment.end)) : 'Phát audio rồi chọn đầu đoạn lặp';
+    }
     const playBtn = box.querySelector('.wb-play-btn');
     const curEl = box.querySelector('.wb-cur-time');
     const durEl = box.querySelector('.wb-dur-time');
@@ -160,12 +184,15 @@ window.NoliWorkbook = (() => {
     AUDIO_EVENT_BOUND.done = true;
     const player = window.KoreanVoice.nativeAudio;
     player.onChange((ev) => {
+      if (loop?.end != null && player.currentTrack === loop.file && player.isPlaying &&
+          player.getCurrentTime() >= loop.end) player.seek(loop.start);
       document.querySelectorAll('.wb-audio-box').forEach((box) => syncAudioBox(box, ev));
     });
   }
 
   function playFile(file) {
     bindAudioListener();
+    if (loop?.file !== file) loop = null;
     state.activeAudioFile = file;
     const player = window.KoreanVoice?.nativeAudio;
     if (!player) return;
@@ -178,6 +205,7 @@ window.NoliWorkbook = (() => {
   }
 
   function stopFile() {
+    loop = null;
     const player = window.KoreanVoice?.nativeAudio;
     if (player && state.activeAudioFile && player.currentTrack === state.activeAudioFile) {
       player.stop();
@@ -224,7 +252,8 @@ window.NoliWorkbook = (() => {
             <b>${esc(title)}</b>
           </div>
           <div class="wb-speed-group">
-            ${[0.8, 1.0, 1.2].map((r) => `<button type="button" class="wb-speed-btn ${Math.abs(spd - r) < 0.08 ? 'active' : ''}" data-speed="${r}" onclick="NoliWorkbook.setSpeed(${r})">${r}x</button>`).join('')}
+            <button type="button" class="wb-loop" onclick="NoliWorkbook.loopSegment(this)">Đặt A</button>
+            ${[0.5, 0.75, 1.0, 1.25].map((r) => `<button type="button" class="wb-speed-btn ${Math.abs(spd - r) < 0.08 ? 'active' : ''}" data-speed="${r}" onclick="NoliWorkbook.setSpeed(${r})">${r}x</button>`).join('')}
           </div>
         </div>
         <div class="wb-audio-ctrl-row">
@@ -644,7 +673,7 @@ window.NoliWorkbook = (() => {
       <div class="modal-content modal-xlarge wb-review-container">
         <div class="modal-header wb-review-header">
           <div>
-            <h2 id="wbReviewTitle">📒 Sách Bài Tập · Seoul 1A</h2>
+            <h2 id="wbReviewTitle">Bài tập · Seoul 1A</h2>
           </div>
           <button type="button" class="modal-close" onclick="NoliWorkbook.closeReview()" aria-label="Đóng">&times;</button>
         </div>
@@ -658,6 +687,7 @@ window.NoliWorkbook = (() => {
   }
 
   function openHub(section, opts = {}) {
+    if(opts.reviewId && opts.reviewId!==state.reviewId) stopFile();
     section ||= saved.lastSection;
     if (PATTERN_LESSONS.some(p=>p.lid===saved.lastPatternLid)) state.patternLessonId=saved.lastPatternLid;
     if (['hangul', 'pattern', 'review'].includes(section)) {
@@ -698,6 +728,32 @@ window.NoliWorkbook = (() => {
     renderReviewModal();
   }
 
+  function gotoQuestion(key) {
+    const el=document.getElementById('wb9-'+key);
+    if(!el)return;
+    el.tabIndex=-1;
+    el.focus({preventScroll:true});
+    el.scrollIntoView({block:'center'});
+  }
+  function questionMap(r) {
+    const tab=state.reviewTab;
+    const [map,sep]=({listening:[saved.lisAns,'_'],pron:[saved.pronAns,'_p_'],
+      contrast:[saved.contrastAns,'_c_'],reading:[saved.readAns,'_r_']})[tab];
+    const items=tab==='listening'?r.listening.questions:r[tab].items;
+    let first='',done=0;
+    const buttons=items.map((it,i)=>{
+      const id=tab==='listening'?it.num:tab==='pron'?it.id:i;
+      const key=[r.id,tab,id].join(':');
+      const v=map[r.id+sep+id];
+      const answered=v!==undefined;
+      if(answered)done++;else if(!first)first=key;
+      const correct=it.type==='text'?v===true:v===it.answer;
+      const mark=answered?(correct?'đúng':'sai'):'chưa làm';
+      return `<button type="button" class="${answered?(correct?'right':'miss'):''}" aria-label="Câu ${i+1}, ${mark}" onclick="NoliWorkbook.gotoQuestion('${key}')">${i+1}${answered?(correct?' ✓':' ×'):''}</button>`;
+    }).join('');
+    return `<section class="qmap9"><details><summary>Đã làm ${done}/${items.length} · Chọn câu</summary>
+      <div>${buttons}</div></details>${first ? `<button onclick="NoliWorkbook.gotoQuestion('${first}')">Câu chưa làm →</button>` : '<strong>Đã làm hết</strong>'}</section>`;
+  }
   function openReview(id = 'r1', tab = 'listening') {
     openHub('review', { reviewId: id, reviewTab: tab });
   }
@@ -923,9 +979,9 @@ window.NoliWorkbook = (() => {
     const hubTabs = document.getElementById('wbHubTabs');
     if (hubTabs) {
       const secDefs = [
-        ['hangul', '🔤 Nghe Hangul'],
-        ['pattern', '🗣️ Nói phản xạ (1–8)'],
-        ['review', '📝 4 Đề Ôn tập'],
+        ['hangul', 'Hangul'],
+        ['pattern', 'Nói phản xạ'],
+        ['review', 'Đề ôn tập'],
       ];
       hubTabs.innerHTML = secDefs
         .map(([k, lbl]) => `<button type="button" class="wb-hub-tab ${state.hubSection === k ? 'active' : ''}" onclick="NoliWorkbook.setHubSection('${k}')">${lbl}</button>`)
@@ -936,6 +992,9 @@ window.NoliWorkbook = (() => {
     const tabs = document.getElementById('wbReviewTabs');
     const body = document.getElementById('wbReviewBody');
     if (!body) return;
+    const route=[state.hubSection,state.patternLessonId,state.reviewId,state.reviewTab].join(':');
+    if(body.dataset.route!==route)body.scrollTop=0;
+    body.dataset.route=route;
 
     if (state.hubSection === 'hangul') {
       if (sw) { sw.innerHTML = ''; sw.classList.add('hidden'); }
@@ -977,10 +1036,10 @@ window.NoliWorkbook = (() => {
     if (tabs) {
       tabs.classList.remove('hidden');
       const defs = [
-        ['pron', `🔊 Phát âm (${r.pron?.items?.length || 0})`],
-        ['listening', `🎧 Đề nghe (${r.listening?.questions?.length || 0})`],
-        ['contrast', `⚖️ Phân biệt lỗi (${r.contrast?.items?.length || 0})`],
-        ['reading', `📖 Đọc & Viết (${r.reading?.items?.length || 0})`],
+        ['pron', `Phát âm (${r.pron?.items?.length || 0})`],
+        ['listening', `Nghe (${r.listening?.questions?.length || 0})`],
+        ['contrast', `Phân biệt (${r.contrast?.items?.length || 0})`],
+        ['reading', `Đọc viết (${r.reading?.items?.length || 0})`],
       ];
       tabs.innerHTML = defs
         .map(([k, lbl]) => `<button type="button" class="input-subpill ${state.reviewTab === k ? 'active' : ''}" onclick="NoliWorkbook.setReviewTab('${k}')">${lbl}</button>`)
@@ -992,6 +1051,11 @@ window.NoliWorkbook = (() => {
       else if (state.reviewTab === 'contrast') body.innerHTML = renderReviewContrast(r);
       else if (state.reviewTab === 'reading') body.innerHTML = renderReviewReading(r);
       else body.innerHTML = renderReviewListening(r);
+      const expanded=body.dataset.expanded===r.id+state.reviewTab;
+      body.insertAdjacentHTML('afterbegin',questionMap(r));
+      const chooser=body.querySelector('.qmap9 details');
+      chooser.open=expanded;
+      chooser.ontoggle=()=>{body.dataset.expanded=chooser.open?r.id+state.reviewTab:''};
     });
   }
 
@@ -1091,6 +1155,8 @@ window.NoliWorkbook = (() => {
   }
 
   return {
+    loopSegment,
+    gotoQuestion,
     retry,
     playFile,
     stopFile,
