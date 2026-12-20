@@ -224,7 +224,7 @@ window.NoliWorkbook = (() => {
             <b>${esc(title)}</b>
           </div>
           <div class="wb-speed-group">
-            ${[0.8, 1.0, 1.2].map((r) => `<button type="button" class="wb-speed-btn ${Math.abs(spd - r) < 0.08 ? 'active' : ''}" data-speed="${r}" onclick="NoliWorkbook.setSpeed(${r})">${r}x</button>`).join('')}
+            ${[0.5, 0.75, 1.0, 1.25].map((r) => `<button type="button" class="wb-speed-btn ${Math.abs(spd - r) < 0.08 ? 'active' : ''}" data-speed="${r}" onclick="NoliWorkbook.setSpeed(${r})">${r}x</button>`).join('')}
           </div>
         </div>
         <div class="wb-audio-ctrl-row">

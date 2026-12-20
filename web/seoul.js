@@ -111,6 +111,8 @@ window.SeoulUI = (() => {
       .forEach((v) =>
         v.classList.toggle("active", v.id === activeView + "View"),
       );
+    if (activeView === "home" || activeView === "practice" || activeView === "review") window.NoliToday?.render();
+    if (focus) window.scrollTo(0,0);
     if (activeView === "progress") {
       renderProgress();
       window.ContentFeedback?.render();
@@ -121,7 +123,7 @@ window.SeoulUI = (() => {
     }
     if (activeView === "curriculum") dashboard();
     document.querySelectorAll(".nav-btn[data-view]").forEach((b) => {
-      const on = b.dataset.view === activeView;
+      const on = b.dataset.view === (activeView === "settings" ? "progress" : activeView);
       b.classList.toggle("active", on);
       if (on) b.setAttribute("aria-current", "page");
       else b.removeAttribute("aria-current");
@@ -144,7 +146,7 @@ window.SeoulUI = (() => {
     $("reviewRating").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function init() {
-    setTheme(localStorage.getItem("kla_theme") || "dark");
+    setTheme(localStorage.getItem("kla_theme") || "light");
     // V8 keeps #mistakesView inside #reviewView ("Ôn & Sửa lỗi"); drop legacy 5th nav tab if present.
     const mistakes = $("mistakesView");
     if (mistakes && !mistakes.closest("#reviewView")) {
@@ -166,7 +168,7 @@ window.SeoulUI = (() => {
       settings: "settings",
     };
     document.querySelectorAll(".nav-btn[data-view]").forEach((b) => {
-      b.querySelector(".nav-icon").innerHTML = icon(keys[b.dataset.view]);
+      b.querySelector(".nav-icon").innerHTML = Studio.icon(b.dataset.view) || icon(keys[b.dataset.view]);
       b.onclick = () => navigate(b.dataset.view);
     });
     document.querySelector(".search-icon").innerHTML = icon("search");
@@ -245,7 +247,7 @@ window.SeoulUI = (() => {
     badge();
     if (db.stages.length === 1 && db.stages[0].books.length === 1)
       go(db.stages[0].id, db.stages[0].books[0].id, false);
-    navigate("curriculum", false);
+    navigate("home", false);
     updateTabs();
     enhance();
     new MutationObserver((records) => {
@@ -269,6 +271,7 @@ window.SeoulUI = (() => {
     });
     setInterval(() => {
       badge();
+      if (activeView === "home") window.NoliToday?.render();
       if (activeView === "progress") window.ContentFeedback?.render();
       if (activeView === "review") renderReview();
     }, 30000);

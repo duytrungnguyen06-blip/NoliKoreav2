@@ -1,10 +1,10 @@
 // Service Worker for Korean Learning App PWA
-const CACHE_NAME = 'kla-v9-0-0';
+const CACHE_NAME = 'kla-v9-0-1';
 const AUDIO_CACHE_NAME = 'kla-v3-audio-cache-v1';
 
 const ASSETS = [
     './',
-    './index.html',
+    './index.html', './studio.js', './studio.css', './noli-scenes.webp',
     './styles.css', './styles/v6.css', './theme.js', './icons.js', './seoul.js',
     './audio/tts-1a-map.js',
     './voice.js',
