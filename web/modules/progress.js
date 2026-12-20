@@ -34,7 +34,7 @@ function renderProgress() {
   const masteredItems = Object.values(db.itemReviews || {}).filter(
     (r) => r && ((r.level || 0) >= 2 || (r.stability || 0) >= 5),
   ).length;
-  const activeMistakes = (db.mistakes || []).filter((m) => (m.correctStreak || 0) < 2).length;
+  const activeMistakes = (db.mistakes || []).filter((m) => (m.correctStreak || 0) < 2).length + (window.NoliToday?.pending().length || 0);
   const dueCount = due().length;
   const totalXP = typeof db.xp === "number" ? db.xp : 0;
 
@@ -225,8 +225,8 @@ function renderNoliProfileAndSkills(
     const nextAction =
       activeMistakes > 0
         ? {
-            label: `🔧 Sửa ${activeMistakes} lỗi đang chờ (5 phút)`,
-            onclick: "window.NoliInfiniteStream?.open({mode:'mistakes'})",
+            label: `🔧 Sửa ${activeMistakes} lỗi đang chờ`,
+            onclick: "window.SeoulUI.navigate('review');document.getElementById('mistakesView').scrollIntoView()",
           }
         : dueCount > 0
           ? {
@@ -260,6 +260,32 @@ function renderNoliProfileAndSkills(
       </div>`;
   }
 
+  const goals = $("milestones");
+  if (goals && window.NoliGamification) {
+    const {STAGES, ACCESSORIES, getCurrentStage, getEquippedLoadout} = NoliGamification;
+    const level = getCurrentStage(totalXP);
+    const next = STAGES.find(s => s.minXP > totalXP);
+    const unlocked = ACCESSORIES.filter(a => a.minXP <= totalXP);
+    const reward = ACCESSORIES.filter(a => a.minXP > totalXP).sort((a,b)=>a.minXP-b.minXP)[0];
+    const equipped = new Set(Object.values(getEquippedLoadout()));
+    const daily = new Set(db.streak?.history || []);
+    const days = Array.from({length:7},(_,i)=>{
+      const d=new Date();
+      d.setDate(d.getDate()-i);
+      return daily.has(KLAScheduler.localDate(d));
+    }).filter(Boolean).length;
+    goals.innerHTML = `
+      <section class="growth9">
+        <div><strong>Cấp ${level.level} · ${totalXP.toLocaleString('vi-VN')} XP</strong>
+        <span>${days}/7 ngày gần nhất có học</span></div>
+        <progress aria-label="Tiến độ cấp Noli" value="${next ? totalXP-level.minXP : 1}" max="${next ? next.minXP-level.minXP : 1}"></progress>
+        <p>${next ? 'Còn '+(next.minXP-totalXP)+' XP để lên '+esc(next.title) : 'Đã đạt cấp cao nhất'}</p>
+        <details><summary>Phụ kiện đã mở · ${unlocked.length}/${ACCESSORIES.length}</summary>
+        <div class="unlocked9">${unlocked.map(a=>'<span>'+esc(a.name)+(equipped.has(a.id)?' · Đang dùng':'')+'</span>').join('')}</div>
+        <button class="btn btn-secondary" onclick="NoliGamification.openWardrobeModal()">Thử phối đồ</button></details>
+        <p>${reward ? 'Tiếp theo · '+esc(reward.name)+' sau '+(reward.minXP-totalXP)+' XP' : 'Đã mở toàn bộ phụ kiện'}</p>
+      </section>`;
+  }
   if (skillsBox) {
     const lessons = (db.stages || []).flatMap((s) =>
       (s.books || []).flatMap((b) => (b.lessons || []).filter((l) => l.items?.length)),

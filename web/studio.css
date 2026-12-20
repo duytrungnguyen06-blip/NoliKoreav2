@@ -136,3 +136,43 @@ body #reviewView.no-work>:is(#itemReviewSection,#mistakesView,#reviewUnifiedHero
 .wb-loop{cursor:pointer;background:var(--wash);color:var(--blue);border:1px solid var(--line);border-radius:12px;min-height:36px;padding:5px 10px;font:inherit;font-size:13px}
 .wb-loop:disabled{opacity:.6;cursor:default}
 body #wbReviewBody .wb-audio-top{flex-wrap:wrap}
+
+/* Lesson shortcuts, workbook and speaking controls */
+.lesson-name9,.lesson-links9,.shadow-controls9,.growth9>div,.unlocked9{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lesson-name9{flex-wrap:nowrap;margin-block:10px}
+.lesson-name9 .scene{flex:0 0 58px;width:58px;height:58px;border-radius:14px}
+.lesson-name9 .lesson-card-title{min-width:0}
+.lesson-links9,.shadow-controls9{margin-top:10px;gap:6px}
+.lesson-links9 button,.qmap9 button,.shadow-controls9 :is(button,select){
+  color:var(--blue);background:var(--wash);line-height:1.3;font-family:inherit;font-size:13px;font-weight:600;
+  border:1px solid transparent;border-radius:12px;padding:6px 10px;min-height:44px;cursor:pointer}
+.lesson-links9 button{flex:auto}
+.shadow-controls9 select{width:auto}
+.shadow-controls9 button:disabled{opacity:.5;cursor:default}
+.shadow-controls9 label,.read9,.growth9 span{font-size:13px;color:var(--sub)}
+.read9,.growth9 progress,.read9 progress{display:block;width:100%;accent-color:var(--blue);margin-block:6px}
+.growth9,.qmap9{padding:16px;margin:12px 0;background:var(--surface);border:1px solid var(--line);border-radius:18px;color:var(--ink)}
+.growth9>div{justify-content:space-between}
+.growth9 p{margin:8px 0;font-size:14px}
+.growth9 summary,.qmap9 summary{cursor:pointer;color:var(--blue);padding-block:12px;font-weight:600}
+.unlocked9 span{background:var(--wash);padding:7px 10px;border-radius:12px;margin-bottom:8px}
+.qmap9 details div{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px;margin-bottom:12px}
+.qmap9 details button{padding-inline:3px}
+.qmap9 .right{color:#126047;background:#def8eb}
+.qmap9 .miss{color:#9a3412;background:#ffebdf}
+.wb-q-card:focus,.lesson-links9 button:focus-visible,.shadow-controls9 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#wbHubTabs,#wbReviewTabs,#wbReviewSwitcher{flex-wrap:wrap;gap:6px}
+#wbReviewBody{overflow-wrap:anywhere}
+@media(max-width:520px){
+ #workbookReviewModal .wb-review-container{width:100%;padding:12px}
+ #wbReviewBody .wb-q-card,.qmap9{padding:10px}
+ .shadow-controls9{justify-content:center}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes noliEnter{from{opacity:.4}to{opacity:1}}
+ .view.active,.growth9 details[open] .unlocked9,.qmap9 details[open] div{animation:noliEnter .16s ease-out}
+ @media(hover:hover){
+  .lesson-links9 button,.shadow-controls9 button,.qmap9 button{transition:transform .15s,border-color .15s}
+  :is(.lesson-links9,.shadow-controls9,.qmap9) button:enabled:hover{border-color:currentColor;transform:translateY(-2px)}
+ }
+}

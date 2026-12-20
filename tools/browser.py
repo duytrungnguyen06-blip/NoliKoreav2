@@ -50,6 +50,16 @@ def exercise(browser, url, width):
     for view in ['practice','review','progress','curriculum']:
         nav(view)
         check_width()
+        if view == 'progress':
+            expect(page.locator('#milestones progress')).to_be_visible()
+    expect(page.locator('.lesson-links9 [data-pack]')).to_have_count(8)
+    page.locator('.lesson-links9').first.locator('button').nth(1).click()
+    expect(page.locator('.qmap9')).to_be_visible()
+    page.locator('.qmap9 summary').click()
+    expect(page.locator('.qmap9 details button')).to_have_count(20)
+    page.locator('.qmap9 details button').last.click()
+    expect(page.locator('.wb-q-card:focus')).to_be_visible()
+    page.evaluate('NoliWorkbook.closeReview()')
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)
     page.locator('.wb-hub-btn').first.click()
     expect(page.locator('#wbHubTabs .wb-hub-tab').first).to_be_visible()

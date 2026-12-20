@@ -32,6 +32,19 @@ window.NoliToday = (() => {
     }
     Studio.home(bar,queue);
   }
+  const audioRows = new Map();
+  function syncPacks() {
+    document.querySelectorAll('[data-pack]').forEach(btn=>{
+      const row=audioRows.get(btn.dataset.pack);
+      if(!row)return;
+      btn.disabled=row.disabled;
+      btn.textContent=row.textContent;
+    });
+  }
+  function download(btn) {
+    const row=audioRows.get(btn.dataset.pack);
+    if(row && !row.disabled) row.click();
+  }
   function packs() {
     const root=$('packs9');
     if(!root || typeof AUDIO_MAP==='undefined')return;
@@ -43,10 +56,11 @@ window.NoliToday = (() => {
       const row=document.createElement('div');
       row.textContent=entry.title;
       const btn=button('Kiểm tra',()=>check(true));
+      audioRows.set(lid,btn);
       row.append(btn);
       root.append(row);
       async function check(download) {
-        btn.disabled=true;
+        btn.disabled=true;syncPacks();
         try {
           const cache=await caches.open('kla-v3-audio-cache-v1');
           let n=0;
@@ -61,7 +75,7 @@ window.NoliToday = (() => {
           }
           btn.textContent=(n===files.length?'Đã tải ':'Tải audio ')+n+'/'+files.length;
         }catch{btn.textContent='Thử lại · Vẫn học được phần chữ'}
-        finally{btn.disabled=false}
+        finally{btn.disabled=false;syncPacks()}
       }
       check(false);
     }
@@ -76,5 +90,5 @@ window.NoliToday = (() => {
       setTimeout(()=>msg.hidden=true,6500);
     }
   },true);
-  return {render,pending};
+  return {render,pending,syncPacks,download};
 })();

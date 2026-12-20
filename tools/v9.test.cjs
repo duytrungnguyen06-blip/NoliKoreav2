@@ -104,3 +104,31 @@ test('Studio • loop A to B, cancel loop, export cursor without changing SRS',(
   assert.deepEqual(next.itemReviews,db.itemReviews);
   assert.throws(()=>a.replace({...db,reading9:'bad'},'invalid'));
 });
+
+test('Shadowing ignores stale audio, resumes from current line and scales pauses',()=>{
+  const plays=[],timers=[];
+  const window={KoreanVoice:{speak:(text,opts)=>plays.push({text,...opts}),tts:{stop(){}}}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../site/shadowing.js'),'utf8'),
+    {window,setTimeout:(fn,ms)=>timers.push({fn,ms}),clearTimeout(){}});
+  const s=window.NoliShadowing;
+  s.startRunner([{text:'가'},{text:'나'}],{mode:'chase'});
+  s.togglePause();
+  plays[0].onEnd();
+  plays[0].onError();
+  assert.equal(timers.length,0);
+  assert.match(s.transport(),/Tiếp tục/);
+  s.setPace('rate',0.75);
+  s.setPace('gapFactor',2);
+  s.togglePause();
+  assert.equal(plays[1].rate,0.75);
+  plays[1].onEnd();
+  assert.equal(timers[0].ms,760);
+  timers[0].fn();
+  assert.equal(plays[2].text,'나');
+  s.jumpRunner(0);
+  assert.equal(plays[3].text,'가');
+  s.stopRunner();
+  plays[3].onEnd();
+  assert.equal(timers.length,1);
+  assert.equal(s.transport(),'');
+});
