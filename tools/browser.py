@@ -128,6 +128,28 @@ def exercise(browser, url, width):
     expect(coach).to_contain_text('Nhập từ tiếng Hàn')
     coach.locator('[data-do=skip]').click()
     coach.locator('[data-do=finish]').click()
+    coach.locator('[data-do=again]').click()
+    # Simulate Gemini and speech callbacks without a key or access to a real mic.
+    page.evaluate('''() => {
+      const original=[KoreanAI.client,window.SpeechRecognition,KoreanVoice.speak];
+      window.restore95=()=>{[KoreanAI.client,window.SpeechRecognition,KoreanVoice.speak]=original};
+      KoreanAI.client={hasApiKey:()=>true,generate:async ({userMessage})=>{
+        if(userMessage==='사과 얼마예요')return '천 원이에요.';
+        throw Error('unexpected prompt');
+      }};
+      window.SpeechRecognition=class {start(){window.rec95=this}abort(){this.aborted=true}};
+      KoreanVoice.speak=(text,opts)=>{window.speech95=opts};
+    }''')
+    coach.locator('#mode95').select_option(index=2)
+    coach.locator('[data-do=begin]').click()
+    coach.locator('[data-do=mic]').click()
+    page.evaluate("rec95.onresult({results:[[{transcript:'사과 얼마예요'}]]})")
+    expect(coach.locator('#line95')).to_contain_text('천 원이에요.')
+    page.evaluate('speech95.onEnd()')
+    expect(coach.locator('#status95')).to_contain_text('Đang nghe')
+    coach.locator('[data-do=finish]').click()
+    assert page.evaluate('!!rec95.aborted')
+    page.evaluate('restore95()')
     coach.locator('[data-do=close]').click()
     nav('curriculum')
     expect(page.locator('.lesson-card[data-study]')).to_have_count(8)

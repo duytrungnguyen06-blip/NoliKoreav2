@@ -57,6 +57,11 @@ function setup(){
  stop();pending=false;
  const scores=Object.values(stats()), good=scores.reduce((n,s)=>n+s.good,0),bad=scores.reduce((n,s)=>n+s.bad,0);
  const weak=scores.filter(s=>s.bad>s.good).length;
+ const groups=[['Hội thoại','s'],['Từ vựng','[']].map(([label,prefix])=>{
+   const rows=Object.entries(stats()).filter(([k])=>k.startsWith(prefix)).map(([,s])=>s);
+   const hits=rows.reduce((n,s)=>n+s.good,0), total=rows.reduce((n,s)=>n+s.good+s.bad,0);
+   return total?'<p>'+label+' · '+hits+'/'+total+' lượt khớp mẫu<progress style="width:100%" max="'+total+'" value="'+hits+'"></progress></p>':'';
+ }).join('');
  shell('Noli Voice',`<div class="pad95">
  <div class="hero95"><img src="assets/noli-shiba.webp" width="88" alt=""><h2>오늘은 뭐 할까요?</h2>Hôm nay mình luyện gì nhỉ?</div>
  <label>Tình huống<select id="scene95">${opts(scenes.map((s,i)=>'Bài '+(1+Math.floor(i/3))+' · '+s.title))}</select></label>
@@ -64,7 +69,7 @@ function setup(){
  <label>Giọng điệu<select id="mood95">${opts(['Dịu dàng','Năng động','Điềm tĩnh'])}</select></label>
  <p id="note95"></p>${btn('begin','Bắt đầu hội thoại')}
  <h3>Nhớ từ · 5 lượt</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
- <h3>Kết quả luyện có đáp án</h3><p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${weak} mục sai nhiều hơn đúng</p>
+ <h3>Kết quả luyện có đáp án</h3>${groups}<p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${weak} mục sai nhiều hơn đúng</p>
  ${bad?btn('weak','Ôn lại các mục từng sai'):''}</div>`);
  for(const [id,v] of [['scene95',scene],['mode95',mode],['mood95',mood]])$(id).selectedIndex=v;
  function notice(){
@@ -96,7 +101,7 @@ function begin(type){
  pos=0;log=[];results=[];hints=0;start=Date.now();attempts=new Set();
  shell(type==='begin'?scenes[scene].title:'Luyện nhanh',`<div class="pad95">
  <div class="row95"><small id="step95"></small>${btn('koSub','한국어')}${btn('viSub','Tiếng Việt')}</div>
- <div id="orb95"><img src="assets/noli-shiba.webp" width="108" alt="Noli"><span id="face95"></span></div>
+ <div id="orb95" data-tone="${mood}"><img src="assets/noli-shiba.webp" width="108" alt="Noli"><span id="face95"></span></div>
  <div id="status95" role="status"></div>
  <div id="line95"></div>
  <p id="goal95"></p><p id="sample95" lang="ko"></p>
@@ -113,7 +118,7 @@ function begin(type){
 function status(msg,phase=''){
  $('status95').textContent=msg;$('orb95').dataset.phase=phase;
  $('face95').textContent=phase==='listen'?'♫':phase==='good'?'★':['♡','✦','☾'][mood];
- box.querySelector('[data-do=mic]').textContent=hands?'Tắt micro':'Micro';
+ box.querySelector('[data-do=mic]').textContent=phase==='talk'?'Nói ngay':hands?'Tắt micro':'Micro';
 }
 function line(){
  const q=queue[pos];
@@ -125,6 +130,7 @@ function line(){
 }
 function promptTurn(){
  const q=queue[pos];
+ box.querySelector('[data-do=hint]').hidden=mode!==1;
  $('step95').textContent=mode===2?'Lượt '+(pos+1):(pos+1)+' / '+queue.length;
  line();
  $('goal95').textContent=mode===2?'Trả lời bằng tiếng Hàn':q.goal;
@@ -178,6 +184,7 @@ async function submit(raw){
  if(mode===2){
    pending=true;const token=gen;
    status('Đang đợi Gemini…');
+   $('text95').disabled=true;
    const past=log.slice(-12).map((text,i)=>({text:text.slice(text.indexOf('·')+2),role:i%2?'user':'model'}));
    try{
      const reply=await client().generate({systemPrompt:'Roleplay in polite beginner Korean only. One short reply and question. Scene: '+scenes[scene].title+'. Tone: '+['gentle','energetic','calm'][mood]+'. Current line: '+q.ko,history:past,userMessage:answer});
@@ -187,7 +194,7 @@ async function submit(raw){
    }catch{
      if(token===gen)status('Gemini chưa trả lời. Thử gửi lại hoặc kết thúc.');
      return;
-   }finally{if(token===gen)pending=false}
+   }finally{if(token===gen){pending=false;$('text95').disabled=false}}
  }else{
    const ok=matches(answer,q.answers);record(ok);
    if(!ok){
@@ -196,7 +203,7 @@ async function submit(raw){
      return;
    }
  }
- log.push('Noli · '+(q.kind==='talk'?q.ko:q.goal),'Bạn · '+answer);history();
+ log.push('Noli · '+(q.kind==='talk'?q.ko:q.goal+' · '+(q.kind==='ko'?q.ko:q.vi)),'Bạn · '+answer);history();
  hands=auto;
  if(++pos===queue.length)return finish();
  promptTurn();
@@ -219,8 +226,8 @@ function finish(){
  }
  shell('Tổng kết',`<div class="pad95"><div class="hero95"><img src="assets/noli-shiba.webp" alt="" width="90"><h2>${pos===queue.length?'잘했어요!':'수고했어요!'}</h2>
  ${Math.floor(seconds/60)} phút ${seconds%60} giây · ${pos} lượt hoàn thành</div>
- ${mode===2?'Trò chuyện tự do · Không chấm điểm':`<p>${results.length-misses.length}/${results.length} khớp mẫu lần đầu · ${hints} lần mở gợi ý</p>
- <p>${saved?'Kết quả luyện được lưu trên thiết bị.':'Chưa lưu được kết quả.'}</p>
+ ${mode===2?'Trò chuyện tự do · Không chấm điểm':`<p>${results.length?((results.length-misses.length)+'/'+results.length+' khớp mẫu lần đầu'):'Chưa có lượt chấm'} · ${hints} lần mở gợi ý</p>
+ <p>${!results.length?'':saved?'Kết quả luyện được lưu trên thiết bị.':'Chưa lưu được kết quả.'}</p>
  ${misses.map(x=>'<p>'+esc(x.goal)+'<br><b>'+esc(x.model)+'</b></p>').join('')}`}
  <details id="history95"><summary>Xem lại lượt trả lời</summary><div></div></details>${btn('again','Luyện tiếp')}</div>`);
  history();queue=null;
@@ -232,7 +239,7 @@ box.onclick=e=>{
  if(pending)return;
  if(a==='again')return setup();
  if(['begin','ko','vi','ear','weak'].includes(a))return begin(a);
- if(a==='mic'){if(hands){stop();status('Đã tắt micro')}else listen()}
+ if(a==='mic'){if(mic){stop();status('Đã tắt micro')}else listen()}
  if(a==='hear')speak();
  if(a==='koSub'){showKo=!showKo;line()}
  if(a==='viSub'){showVi=!showVi;line()}
@@ -242,7 +249,7 @@ box.onclick=e=>{
 box.oncancel=e=>{if(queue){e.preventDefault();finish()}};
 box.onclose=()=>{stop();log=[];box.replaceChildren()};
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&box.open&&queue){stop();pending=false;status('Đã tạm dừng. Bấm Micro để tiếp tục.')}
+ if(document.hidden&&box.open&&queue){stop();pending=false;$('text95').disabled=false;status('Đã tạm dừng. Bấm Micro để tiếp tục.')}
 });
 $('open95').onclick=()=>{setup();box.showModal()};
 })();

@@ -258,3 +258,9 @@ body:has(#coach95[open]){overflow:hidden}
  #coach95{height:100dvh;max-height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
  #coach95 .top95{padding-top:max(6px,env(safe-area-inset-top))}
 }
+#orb95[data-tone="1"]{background:#ffdfa6;color:#773d00}
+#orb95[data-tone="2"]{background:#c6eade;color:#174839}
+@media(prefers-reduced-motion:no-preference){
+ #orb95[data-tone="1"][data-phase=talk] img{animation-duration:.32s}
+ #orb95[data-tone="2"][data-phase=talk] img{animation-duration:.8s}
+}
