@@ -1,5 +1,5 @@
 // Service Worker for Korean Learning App PWA
-const CACHE_NAME = 'kla-v9-0-5';
+const CACHE_NAME = 'kla-v9-1-0';
 const AUDIO_CACHE_NAME = 'kla-v3-audio-cache-v1';
 
 const ASSETS = [

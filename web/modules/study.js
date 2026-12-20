@@ -872,7 +872,7 @@ function renderInputMiniDialogue(l) {
                     <div class="dialogue-avatar">${d.avatar || "🗣️"}</div>
                     <div class="dialogue-msg-content">
                         <div class="dialogue-speaker-name">${esc(d.speaker)}</div>
-                        <div class="dialogue-korean-text">
+                        <div class="dialogue-korean-text" lang="ko">
                             <span class="${isBlur ? "korean-blurred" : ""}" onclick="peekKoreanText(this)" title="${isBlur ? "Bấm để xem chữ" : ""}">${esc(d.korean)}</span>
                             <div class="dialogue-actions">
                                 <button type="button" class="study-action-btn" data-speak="${korSafe}"${spkGender ? ` data-voice-gender="${spkGender}"` : ""} title="Nghe phát âm chuẩn">🔊</button>
@@ -962,7 +962,7 @@ function renderInputMiniDialogue(l) {
                 <div class="dialogue-avatar">${d.avatar}</div>
                 <div class="dialogue-msg-content">
                     <div class="dialogue-speaker-name">${esc(d.speaker)}</div>
-                    <div class="dialogue-korean-text">
+                    <div class="dialogue-korean-text" lang="ko">
                         <span>${esc(d.korean)}</span>
                         <div class="dialogue-actions">
                             <button type="button" class="study-action-btn" data-speak="${korSafe}" title="Nghe phát âm">🔊</button>
@@ -1065,10 +1065,10 @@ function renderInputGrammarCards(l) {
       <div class="input-grammar-card">
         <div class="grammar-card-head">
           <span class="grammar-num-badge">Mẫu ${idx + 1}</span>
-          <div class="grammar-pattern-title">${esc(g.pattern)}</div>
+          <div class="grammar-pattern-title" lang="ko">${esc(g.pattern)}</div>
         </div>
-        <div class="grammar-rule-text">${esc(g.rule)}</div>
-        <div class="grammar-examples-list">
+        <h4 class="label91">Cách dùng</h4><div class="grammar-rule-text">${esc(g.rule)}</div>
+        <details class="examples91" open><summary>Ví dụ</summary><div class="grammar-examples-list">
           ${(g.examples || [])
             .map(
               (ex) => `
@@ -1082,8 +1082,8 @@ function renderInputGrammarCards(l) {
               </div>`,
             )
             .join("")}
-        </div>
-        ${g.contrast ? `<div class="grammar-contrast-note">⚖️ <b>Lưu ý phân biệt:</b> ${esc(g.contrast)}</div>` : ""}
+        </div></details>
+        ${g.contrast ? `<div class="grammar-contrast-note"><b>Dễ nhầm</b><br> ${esc(g.contrast)}</div>` : ""}
       </div>`,
     )
     .join("");

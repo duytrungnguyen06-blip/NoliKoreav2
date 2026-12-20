@@ -80,6 +80,24 @@ window.Studio = (() => {
     closeStudyModal();
     start(x);
   }
+  let conceal = false, startTouch;
+  modal.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    startTouch = e.touches.length===1 && e.target.closest('main') &&
+      !e.target.closest('button,input,textarea,a') && t.clientX>28 && t.clientX<innerWidth-28
+      ? {x:t.clientX,y:t.clientY,index} : null;
+  },{passive:true});
+  modal.addEventListener('touchcancel',()=>{startTouch=null});
+  modal.addEventListener('touchend', e => {
+    const from=startTouch;
+    startTouch=null;
+    if(!from || from.index!==index || e.touches.length || window.getSelection()?.toString())return;
+    const t=e.changedTouches[0], dx=t.clientX-from.x;
+    if(Math.abs(dx)<60 || Math.abs(dx)<2*Math.abs(t.clientY-from.y))return;
+    const next=index+(dx<0?1:-1);
+    if(next>=0 && next<current.l.items.length){index=next;draw()}
+  },{passive:true});
+
   function draw(){
     KoreanVoice.stop();
     const {l}=current,it=l.items[index],n=l.items.length,k=it.korean;
@@ -95,11 +113,13 @@ window.Studio = (() => {
     modal.innerHTML='<div class="reader"><header>'+action('exit','close','Đóng')+'<strong>'+esc(idx<0?l.title:'Bài '+(idx+1)+' · '+titles[idx])+'</strong>'+action('fav','mark','Lưu mục')+'</header>'+
       '<div class="meter"><progress value="'+(index+1)+'" max="'+n+'"></progress><span>'+(index+1)+' / '+n+'</span></div>'+
       '<main>'+(saved?'':'<p role="alert">Chưa lưu được vị trí. Kiểm tra dung lượng hoặc tab khác.</p>')+
-      (apple?scene(8):'')+'<h2 tabindex="-1" lang="ko">'+esc(k)+'</h2><p>'+esc(it.vi)+'</p>'+
+      (apple?scene(8):'')+'<h2 tabindex="-1" lang="ko">'+esc(k)+'</h2>'+
+      '<button data-act="meaning" aria-expanded="'+!conceal+'">'+(conceal?'Xem nghĩa':'Ẩn nghĩa')+'</button>'+
+      '<p class="translation91" '+(conceal?'hidden':'')+'>'+esc(it.vi)+'</p>'+
       '<div class="voice9"><button data-act="slow" aria-label="Nghe chậm">0.75×</button>'+action('play','sound','Nghe mẫu')+
       '<button data-practice="'+esc(k)+'" data-feedback="speech9" aria-label="Luyện nói">'+icon('mic')+'</button></div><div id="speech9" aria-live="polite"></div>'+
-      (example?'<section><small>VÍ DỤ</small><button data-speak="'+esc(example)+'" aria-label="Nghe ví dụ">'+icon('sound')+'</button><p lang="ko">'+esc(example)+'</p>'+(ex?'<span>'+esc(ex[3])+'</span>':'')+'</section>':'')+
-      '<button data-act="grammar">Ngữ pháp của bài　›</button><button data-act="list">Xem danh sách</button></main>'+
+      (example?'<section><small>VÍ DỤ</small><button data-speak="'+esc(example)+'" aria-label="Nghe ví dụ">'+icon('sound')+'</button><p lang="ko">'+esc(example)+'</p>'+(ex?'<span class="translation91" '+(conceal?'hidden':'')+'>'+esc(ex[3])+'</span>':'')+'</section>':'')+
+      '<div class="links91"><button data-act="grammar">Ngữ pháp</button><button data-act="dialogue">Hội thoại</button><button data-act="list">Danh sách</button></div></main>'+
       '<footer>'+action('prev','back','Mục trước')+'<button class="go9" data-act="next">'+(index+1===n?'Luyện ghi nhớ':'Tiếp theo')+icon('arrow')+'</button></footer></div>';
     modal.querySelector('[data-act=prev]').disabled=index===0;
     modal.querySelector('[data-act=fav]').setAttribute('aria-pressed',fav);
@@ -120,10 +140,18 @@ window.Studio = (() => {
       if(save())modal.querySelector('[data-act=fav]').setAttribute('aria-pressed',isStudyFavorite(k,l.id));
       return;
     }
-    if(['list','grammar','next'].includes(a)){
+    if(a==='meaning'){
+      conceal=!conceal;
+      modal.querySelectorAll('.translation91').forEach(el=>el.hidden=conceal);
+      const btn=modal.querySelector('[data-act=meaning]');
+      btn.textContent=conceal?'Xem nghĩa':'Ẩn nghĩa';
+      btn.setAttribute('aria-expanded',String(!conceal));
+      return;
+    }
+    if(['list','grammar','dialogue','next'].includes(a)){
       modal.close();full(current);
       switchStudyTab(a==='next'?'recall':'input');
-      if(a!=='next')setInputSubPanel(a==='grammar'?'grammar':'vocab');
+      if(a!=='next')setInputSubPanel(a==='list'?'vocab':a);
     }
   };
   modal.onclose=()=>{KoreanVoice.stop();NoliToday.render()};

@@ -160,7 +160,17 @@ window.NoliShadowing = (() => {
     }
   }
 
+  let micRequest = 0;
+  window.addEventListener?.('pagehide', stopRecording);
+  window.document?.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopRecording();
+      if (runner.active && !runner.paused) togglePause();
+    }
+  });
+
   function stopRecording() {
+    micRequest++;
     if (!recState.isRecording) {
       releaseMicResources();
       return;
@@ -203,16 +213,21 @@ window.NoliShadowing = (() => {
     window.KoreanVoice?.tts?.stop?.();
     window.KoreanVoice?.stt?.stop?.();
     window.KoreanVoice?.nativeAudio?.stop?.();
-    if (recState.isRecording) {
-      stopRecording();
-      await new Promise((r) => setTimeout(r, 80));
+    if (recState.recorder) {
+      onError?.('Hãy dừng bản thu hiện tại và chờ lưu xong.');
+      return false;
     }
+    const ticket = ++micRequest;
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (ticket !== micRequest || window.document?.hidden) {
+        stream.getTracks().forEach(track => track.stop());
+        return false;
+      }
+      recState.stream = stream;
       const mime = pickMimeType();
       const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
-      recState.stream = stream;
       recState.recorder = recorder;
       recState.chunks = [];
       recState.activeKey = key;
@@ -247,10 +262,12 @@ window.NoliShadowing = (() => {
       }
 
       recorder.ondataavailable = (ev) => {
+        if (recState.recorder !== recorder) return;
         if (ev.data && ev.data.size > 0) recState.chunks.push(ev.data);
       };
 
       recorder.onstop = () => {
+        if (recState.recorder !== recorder) return;
         recState.isRecording = false;
         const type = recorder.mimeType || mime || 'audio/webm';
         const blob = new Blob(recState.chunks, { type });
@@ -268,6 +285,7 @@ window.NoliShadowing = (() => {
       };
 
       recorder.onerror = () => {
+        if (recState.recorder !== recorder) return;
         recState.isRecording = false;
         recState.recorder = null;
         releaseMicResources();
@@ -281,10 +299,12 @@ window.NoliShadowing = (() => {
       onStart?.(key);
       return true;
     } catch (err) {
+      if (ticket !== micRequest) return false;
+      recState.recorder = null;
       recState.isRecording = false;
       releaseMicResources();
       const msg = err?.name === 'NotAllowedError'
-        ? 'Chưa được cấp quyền Micro trên trình duyệt.'
+        ? 'Hãy cho phép dùng micro trong cài đặt trang web rồi thử thu lại.'
         : 'Không mở được Micro để ghi âm.';
       onError?.(msg);
       return false;

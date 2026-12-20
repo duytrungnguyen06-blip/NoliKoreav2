@@ -132,3 +132,23 @@ test('Shadowing ignores stale audio, resumes from current line and scales pauses
   assert.equal(timers.length,1);
   assert.equal(s.transport(),'');
 });
+
+test('Closing study cancels a pending mic request and failed setup releases tracks',async()=>{
+  let grant,stopped=0;
+  const stream={getTracks:()=>[{stop:()=>stopped++}]};
+  const window={}, navigator={mediaDevices:{getUserMedia:()=>new Promise(r=>grant=r)}};
+  class MediaRecorder {constructor(){throw Error('setup failed')}}
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../site/shadowing.js'),'utf8'),
+    {window,navigator,MediaRecorder,clearTimeout});
+  const s=window.NoliShadowing;
+  const pending=s.startRecording();
+  s.cleanupAll();
+  grant(stream);
+  assert.equal(await pending,false);
+  assert.equal(stopped,1);
+  const retry=s.startRecording();
+  grant(stream);
+  assert.equal(await retry,false);
+  assert.equal(stopped,2);
+  assert.equal(s.isRecording(),false);
+});
