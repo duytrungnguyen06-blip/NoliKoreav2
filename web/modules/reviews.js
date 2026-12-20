@@ -107,13 +107,16 @@ function renderReview() {
   ItemReviews.render();
   const dueItems = due();
   const itemDueCount = window.ItemReviews?.dueItems?.().length || 0;
+  const pendingWorkbook = window.NoliToday?.pending().length || 0;
+  const emptySession = !dueItems.length && !itemDueCount && !pendingWorkbook && !db.mistakes.length;
+  $("reviewView").classList.toggle("no-work", emptySession);
   renderReviewUnifiedHero(dueItems, itemDueCount);
   const container = $("reviewList");
   const empty = $("reviewEmpty");
 
   if (dueItems.length === 0) {
     container.innerHTML = "";
-    empty.classList.remove("hidden");
+    empty.classList.toggle("hidden", !emptySession);
     return;
   }
 

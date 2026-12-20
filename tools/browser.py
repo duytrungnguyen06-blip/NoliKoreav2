@@ -26,7 +26,13 @@ def exercise(browser, url, width):
         expect(page.locator(f'#{view}View')).to_be_visible()
 
     def check_width():
-        assert page.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1'), width
+        layout = page.evaluate("""() => {
+          const items = [...document.querySelectorAll('.view.active *,header *,nav *')];
+          return [document.querySelector('.view.active').id, innerWidth, document.documentElement.scrollWidth,
+            items.filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,7).map(e=>[e.tagName,e.className.toString(),e.getBoundingClientRect().right])];
+        }""")
+        print('Layout',layout,flush=True)
+        assert layout[2] <= width+1, layout
 
     check_width()
     expect(page.locator('#today9 .cover')).to_be_visible()
