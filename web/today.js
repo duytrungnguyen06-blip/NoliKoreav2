@@ -65,13 +65,14 @@ window.NoliToday = (() => {
           const cache=await caches.open('kla-v3-audio-cache-v1');
           let n=0;
           for(const url of files) {
-            if(!await cache.match(url) && download){
+            if(await cache.match(url)){n++;continue}
+            if(download){
               btn.textContent='Đang tải '+(n+1)+'/'+files.length;
               const res=await fetch(url);
               if(res.status!==200)throw Error();
               await cache.put(url,res);
+              n++;
             }
-            if(await cache.match(url))n++;
           }
           btn.textContent=(n===files.length?'Đã tải ':'Tải audio ')+n+'/'+files.length;
         }catch{btn.textContent='Thử lại · Vẫn học được phần chữ'}

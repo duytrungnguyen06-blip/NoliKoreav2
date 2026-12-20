@@ -39,6 +39,28 @@ def exercise(browser, url, width):
     expect(page.locator('.nav-btn:visible')).to_have_count(5)
     page.locator('#today9 .go9').click()
     expect(page.locator('#focus9')).to_be_visible()
+    meaning = page.locator('#focus9 [data-act=meaning]')
+    meaning.click()
+    expect(page.locator('#focus9 p.translation91')).to_be_hidden()
+    def swipe(dx, dy):
+        page.locator('#focus9 h2').evaluate('''(el,[dx,dy])=>{
+          const fire=(type,x,y)=>{
+            const t=new Touch({identifier:1,target:el,clientX:x,clientY:y});
+            el.dispatchEvent(new TouchEvent(type,{bubbles:true,touches:type==='touchstart'?[t]:[],changedTouches:[t]}));
+          };
+          fire('touchstart',160,200);
+          fire('touchend',160+dx,200+dy);
+        }''',[dx,dy])
+    first = page.locator('#focus9 h2').inner_text()
+    swipe(-80,160)
+    expect(page.locator('#focus9 h2')).to_have_text(first)
+    swipe(-100,3)
+    expect(page.locator('#focus9 h2')).not_to_have_text(first)
+    expect(page.locator('#focus9 p.translation91')).to_be_hidden()
+    swipe(100,0)
+    expect(page.locator('#focus9 h2')).to_have_text(first)
+    meaning.click()
+    expect(page.locator('#focus9 p.translation91')).to_be_visible()
     page.locator('#focus9 .go9').click()
     word = page.locator('#focus9 h2').inner_text()
     page.locator('#focus9 [data-act=fav]').click()
@@ -46,7 +68,13 @@ def exercise(browser, url, width):
     page.reload()
     page.locator('#today9 .go9').click()
     expect(page.locator('#focus9 h2')).to_have_text(word)
-    page.locator('#focus9 [data-act=exit]').click()
+    page.locator('#focus9 [data-act=grammar]').click()
+    expect(page.locator('#inputGrammarCards .examples91').first).to_be_visible()
+    page.locator('#inputGrammarCards .examples91 summary').first.click()
+    expect(page.locator('#inputGrammarCards .grammar-examples-list').first).to_be_hidden()
+    page.locator('#subPillDialogue').click()
+    expect(page.locator('#inputDialoguePanel .dialogue-msg-content').first).to_be_visible()
+    page.evaluate('closeStudyModal()')
     for view in ['practice','review','progress','curriculum']:
         nav(view)
         check_width()

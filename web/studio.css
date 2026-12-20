@@ -176,3 +176,44 @@ body #wbReviewBody .wb-audio-top{flex-wrap:wrap}
   :is(.lesson-links9,.shadow-controls9,.qmap9) button:enabled:hover{border-color:currentColor;transform:translateY(-2px)}
  }
 }
+
+/* Studio 9.1 */
+#focus9 .translation91[hidden]{display:none!important}
+#focus9 [data-act=meaning]{padding:0 18px;background:var(--wash);font-weight:600;margin:10px auto}
+#focus9 .links91{display:flex;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--line)}
+#focus9 .links91 button{color:var(--blue);font-size:14px;padding:0 9px}
+#focus9 main{min-height:0;touch-action:pan-y pinch-zoom}
+#focus9 header,#focus9 footer{flex-shrink:0}
+#focus9 button,#studyModal button{touch-action:manipulation}
+#inputGrammarCards .input-grammar-card,#inputDialoguePanel .dialogue-msg-content{
+ border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--surface);color:var(--ink);box-shadow:none;overflow-wrap:anywhere;min-width:0}
+#inputGrammarCards .grammar-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#inputGrammarCards .grammar-pattern-title{color:var(--ink);font-size:23px;line-height:1.4}
+#inputGrammarCards .grammar-num-badge{background:var(--wash);color:var(--blue);border-radius:10px;padding:6px 10px}
+.label91,.examples91 summary{font-size:15px;font-weight:700;color:var(--blue)}
+.label91{margin:14px 0 5px}
+.examples91 summary{padding:13px 0;cursor:pointer}
+#inputGrammarCards .grammar-rule-text,#inputGrammarCards .grammar-ex-vi,#inputDialoguePanel .dialogue-vi-text{color:var(--sub);line-height:1.6}
+#inputGrammarCards .grammar-example-row,#inputGrammarCards .grammar-contrast-note{padding:12px;border-radius:14px;background:var(--wash);color:var(--ink)}
+#inputGrammarCards .grammar-ex-ko,#inputDialoguePanel .dialogue-korean-text{font-size:19px;line-height:1.55;color:var(--ink);flex-wrap:wrap;word-break:keep-all;overflow-wrap:anywhere}
+#inputDialoguePanel .dialogue-avatar{flex-shrink:0}
+#inputDialoguePanel .speaker-b .dialogue-msg-content{background:var(--soft);border-top-right-radius:4px}
+#inputDialoguePanel .speaker-a .dialogue-msg-content{border-top-left-radius:4px}
+#inputDialoguePanel .is-speaking .dialogue-msg-content{border-color:var(--blue);box-shadow:0 0 0 3px var(--sky)}
+#inputDialoguePanel .is-speaking .dialogue-speaker-name:before{content:'▶ ';color:var(--blue)}
+#inputDialoguePanel .dialogue-actions button,#inputGrammarCards .study-action-btn,#studyModal .input-subpill{min-width:44px;min-height:44px}
+@media(max-width:768px),(pointer:coarse){
+ #studyModal :is(input,textarea,select){font-size:16px}
+ #studyModal .shadow-bar-row,#studyModal .shadow-mode-pills,#studyModal .shadow-action-pills{flex-wrap:wrap}
+ #focus9 .reader{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+ #inputDialoguePanel .dialogue-msg-content{padding:12px;max-width:100%}
+}
+@media(max-height:500px){
+ #focus9 .reader{padding-block:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
+ #focus9 .reader main{align-content:start}
+ #focus9 .reader footer{padding-top:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes word91{from{opacity:.35;transform:translateY(5px)}}
+ #focus9 h2,#focus9 .translation91:not([hidden]){animation:word91 .18s ease-out}
+}

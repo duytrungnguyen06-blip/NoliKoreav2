@@ -1,4 +1,4 @@
-# NoliKorea · 9.0.5 · Seoul 1A
+# NoliKorea · 9.1.0 · Seoul 1A
 
 Ứng dụng học tiếng Hàn Seoul 1A với 8 bài, 224 mục, Workbook, luyện nghe và ôn tập. Tiến độ được lưu trên thiết bị. Gemini là tùy chọn.
 
@@ -60,3 +60,9 @@ Hình minh họa được tạo riêng cho tám chủ đề Seoul 1A. Mẫu câu
 - 9.0.3 mở luyện nói, đề nghe theo nhóm bài và tải audio từ Giáo trình. Trong Workbook, mở Chọn câu để xem kết quả hoặc chuyển đến câu chưa làm.
 - 9.0.4 thêm chuyển câu, nghe lại, tạm dừng, tốc độ và khoảng nghỉ cho Shadowing. Tiếp tục phát lại từ đầu câu đang nghe.
 - 9.0.5 hiển thị ngày học trong tuần gần nhất, cấp tiếp theo và phụ kiện Noli trong Tiến độ.
+
+## Kế hoạch và nghiệm thu 9.1.0
+
+1. 9.0.6 cải thiện vùng chạm, bố cục ngang và việc dừng micro khi rời bài. Kiểm tra quyền cấp muộn, lỗi khởi tạo và tải audio ngoại tuyến.
+2. 9.1.0 vuốt ngang trên thẻ từ, ẩn nghĩa kèm bản dịch ví dụ, mở hội thoại và ngữ pháp từ thẻ. Kiểm tra cuộn dọc, đổi chiều vuốt, thu gọn ví dụ và chuyển sang hội thoại.
+3. Trên iPhone thật, thử Safari và ứng dụng đã thêm vào màn hình chính. Xoay ngang, mở bàn phím, từ chối rồi cấp quyền micro, chuyển ứng dụng khi thu, quay lại thu và nghe bản thu. Xác nhận không còn chỉ báo micro khi rời bài.
