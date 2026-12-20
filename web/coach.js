@@ -1,0 +1,248 @@
+// Each turn pairs Noli's line, its translation, a speaking goal and accepted models.
+(() => {
+const scenes = `Gặp bạn mới|안녕하세요!|Xin chào!|Chào lại|안녕하세요|이름이 뭐예요?|Bạn tên gì?|Giới thiệu tên Min|저는 민이에요/민이에요
+Quốc tịch|어느 나라 사람이에요?|Bạn là người nước nào?|Người Việt Nam|베트남 사람이에요/저는 베트남 사람이에요|학생이에요?|Bạn là sinh viên à?|Xác nhận|네 학생이에요
+Nghề nghiệp|무슨 일을 해요?|Bạn làm nghề gì?|Giáo viên|선생님이에요/저는 선생님이에요|한국어 선생님이에요?|Giáo viên tiếng Hàn à?|Xác nhận|네 맞아요/네
+Trong lớp|이게 뭐예요?|Đây là gì?|Quyển sách|책이에요/이건 책이에요|누구 책이에요?|Sách của ai?|Của tôi|제 책이에요
+Mượn bút|뭐가 필요해요?|Bạn cần gì?|Xin bút chì|연필 주세요/연필을 주세요|여기 있어요.|Đây nhé.|Cảm ơn|감사합니다/고맙습니다
+Đồ thất lạc|이거 누구 가방이에요?|Đây là túi ai?|Của tôi|제 가방이에요|이것도 민 씨 거예요?|Cái này cũng của Min à?|Phủ nhận|아니요/아니요 제 거 아니에요
+Ở trường|어디에 가요?|Bạn đi đâu?|Đến trường|학교에 가요|학교에서 뭐 해요?|Làm gì ở trường?|Học tiếng Hàn|한국어를 공부해요/한국어 공부해요
+Bữa trưa|뭐 먹어요?|Bạn ăn gì?|Ăn cơm|밥을 먹어요/밥 먹어요|어디에서 먹어요?|Ăn ở đâu?|Tại nhà ăn|식당에서 먹어요
+Buổi tối|저녁에 뭐 해요?|Buổi tối làm gì?|Đọc sách|책을 읽어요/책 읽어요|어디에서 읽어요?|Đọc ở đâu?|Ở nhà|집에서 읽어요
+Thư viện|어디를 찾으세요?|Bạn tìm nơi nào?|Hỏi thư viện ở đâu|도서관이 어디에 있어요/도서관이 어디예요|은행 옆에 있어요.|Ở cạnh ngân hàng.|Cảm ơn|감사합니다/고맙습니다
+Tìm điện thoại|휴대폰이 어디에 있어요?|Điện thoại ở đâu?|Trên bàn học|책상 위에 있어요|가방은요?|Còn túi?|Dưới bàn học|책상 밑에 있어요/책상 아래에 있어요
+Hẹn ở trường|지금 어디예요?|Bạn đang ở đâu?|Trước trường|학교 앞이에요/학교 앞에 있어요|근처에 카페가 있어요?|Có quán cà phê gần đây không?|Có|네 있어요
+Cuối tuần|주말에 뭐 했어요?|Cuối tuần làm gì?|Xem phim|영화를 봤어요/영화 봤어요|누구하고 봤어요?|Xem với ai?|Với bạn|친구하고 봤어요/친구랑 봤어요
+Ngày nghỉ|어제 어디에 갔어요?|Hôm qua đi đâu?|Đi công viên|공원에 갔어요|거기에서 뭐 했어요?|Làm gì ở đó?|Tập thể dục|운동했어요/운동을 했어요
+Thứ bảy|토요일에 뭐 했어요?|Thứ bảy làm gì?|Nghỉ ở nhà|집에서 쉬었어요|일요일에도 쉬었어요?|Chủ nhật cũng nghỉ à?|Không, đã học|아니요 공부했어요
+Cửa hàng trái cây|어서 오세요!|Xin chào quý khách!|Hỏi giá táo|사과 얼마예요/사과가 얼마예요/사과 한 개에 얼마예요|한 개에 천 원이에요.|Một nghìn won một quả.|Mua ba quả táo|사과 세 개 주세요/세 개 주세요/사과 3개 주세요/사과 세 개를 주세요|더 필요하세요?|Bạn cần gì thêm không?|Hỏi tổng tiền|모두 얼마예요/다 얼마예요/전부 얼마예요|삼천 원입니다.|Ba nghìn won.|Đưa tiền và cảm ơn|여기요 감사합니다/여기 있어요 감사합니다
+Quán cà phê|뭘 드릴까요?|Bạn dùng gì?|Một cốc cà phê|커피 한 잔 주세요/커피 한 잔을 주세요|따뜻한 걸로 드릴까요?|Dùng nóng nhé?|Đồng ý|네 좋아요/네
+Cửa hàng tiện lợi|뭐 찾으세요?|Bạn tìm gì?|Hai chai nước|물 두 병 주세요/물 2병 주세요|봉투 필요하세요?|Cần túi không?|Từ chối lịch sự|아니요 괜찮아요/괜찮아요
+Thời tiết hôm nay|오늘 날씨가 어때요?|Hôm nay thời tiết thế nào?|Trời đẹp|날씨가 좋아요/좋아요|더워요?|Nóng không?|Hơi nóng|조금 더워요/네 조금 더워요
+Ngày mưa|지금 비가 와요?|Bây giờ mưa à?|Xác nhận|네 비가 와요/네 와요|우산이 있어요?|Có ô không?|Không có|아니요 없어요/없어요
+Bốn mùa|어떤 계절을 좋아해요?|Thích mùa nào?|Mùa xuân|봄을 좋아해요/봄이 좋아요|봄에는 날씨가 어때요?|Mùa xuân thời tiết thế nào?|Ấm áp|따뜻해요
+Đi xem phim|주말에 시간이 있어요?|Cuối tuần có rảnh không?|Có|네 있어요/네 시간이 있어요|같이 뭐 할까요?|Cùng làm gì nhỉ?|Rủ xem phim|영화 볼까요/같이 영화 볼까요/영화를 볼까요
+Hẹn giờ|몇 시에 만날까요?|Gặp lúc mấy giờ?|Ba giờ|세 시에 만나요/3시에 만나요|어디에서 만날까요?|Gặp ở đâu?|Trước rạp phim|영화관 앞에서 만나요
+Đổi lịch|오늘 만날까요?|Hôm nay gặp nhé?|Xin lỗi vì bận|미안해요 오늘 바빠요/죄송해요 오늘 바빠요|그럼 내일은 어때요?|Vậy mai thế nào?|Đồng ý|네 좋아요/좋아요`.split('\n').map(line=>{
+ const [title,...fields]=line.split('|'), turns=[];
+ while(fields.length) turns.push(fields.splice(0,4));
+ return {title,turns};
+});
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\s.,!?。？！]/gu,'');
+const matches=(v,s)=>s.split('/').some(x=>norm(v)===norm(x));
+if(typeof module!=='undefined'){module.exports={scenes,matches};return}
+const $=id=>document.getElementById(id), box=$('coach95'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const btn=(id,label)=>'<button type="button" data-do="'+id+'">'+label+'</button>';
+const opts=arr=>arr.map(x=>'<option>'+esc(x)+'</option>').join('');
+const stats=()=>db.coach95?.scores||{};
+const weakness=k=>{const s=stats()[k];return s?.bad?s.bad/(s.good+s.bad):0};
+const client=()=>window.KoreanAI?.client;
+let scene=15,mode=0,mood=0,queue,pos,log,results,hints,start,gen=0,mic,hands=false,pending=false,attempts,showVi=true,showKo=true;
+function stop(){
+ gen++;hands=false;
+ const old=mic;mic=null;old?.abort();
+ window.KoreanVoice?.stop();
+ if($('orb95'))$('orb95').dataset.phase='';
+}
+function shell(title,html){
+ box.innerHTML='<div class="top95"><strong>'+esc(title)+'</strong>'+btn('close','Đóng ×')+'</div>'+html;
+ box.scrollTop=0;
+}
+function words(){
+ return db.stages.flatMap(s=>s.books.flatMap(b=>b.lessons.flatMap(l=>l.items.filter(i=>i.korean&&i.vi).map(i=>({
+   key:JSON.stringify([s.id,b.id,l.id,i.id]),ko:i.korean,vi:i.vi
+ })))));
+}
+function setup(){
+ stop();pending=false;
+ const scores=Object.values(stats()), good=scores.reduce((n,s)=>n+s.good,0),bad=scores.reduce((n,s)=>n+s.bad,0);
+ const weak=scores.filter(s=>s.bad>s.good).length;
+ shell('Noli Voice',`<div class="pad95">
+ <div class="hero95"><img src="assets/noli-shiba.webp" width="88" alt=""><h2>오늘은 뭐 할까요?</h2>Hôm nay mình luyện gì nhỉ?</div>
+ <label>Tình huống<select id="scene95">${opts(scenes.map((s,i)=>'Bài '+(1+Math.floor(i/3))+' · '+s.title))}</select></label>
+ <label>Chế độ<select id="mode95">${opts(['Có câu mẫu','Tự trả lời','Tự do · Gemini'])}</select></label>
+ <label>Giọng điệu<select id="mood95">${opts(['Dịu dàng','Năng động','Điềm tĩnh'])}</select></label>
+ <p id="note95"></p>${btn('begin','Bắt đầu hội thoại')}
+ <h3>Nhớ từ · 5 lượt</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
+ <h3>Kết quả luyện có đáp án</h3><p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${weak} mục sai nhiều hơn đúng</p>
+ ${bad?btn('weak','Ôn lại các mục từng sai'):''}</div>`);
+ for(const [id,v] of [['scene95',scene],['mode95',mode],['mood95',mood]])$(id).selectedIndex=v;
+ function notice(){
+   const live=$('mode95').selectedIndex===2;
+   $('note95').textContent=(live?'Gemini nhận nội dung cuộc trò chuyện, có thể tính phí. '+(client()?.hasApiKey()?'':'Cần đặt khóa Gemini trong Cài đặt. '):'Kịch bản dùng được ngoại tuyến bằng bàn phím. ')+'Micro có thể gửi âm thanh đến dịch vụ nhận giọng của trình duyệt.';
+   box.querySelector('[data-do=begin]').disabled=live&&!client()?.hasApiKey();
+ }
+ $('mode95').onchange=notice;notice();
+}
+function turns(n){
+ return scenes[n].turns.map(([ko,vi,goal,answers],i)=>({ko,vi,goal,answers,key:'s'+n+'-'+i,kind:'talk'}));
+}
+function quiz(w,kind){
+ return {...w,kind,goal:kind==='ko'?'Nhập nghĩa tiếng Việt':kind==='ear'?'Nghe rồi viết tiếng Hàn':'Nhập từ tiếng Hàn',answers:kind==='ko'?w.vi:w.ko};
+}
+function begin(type){
+ scene=$('scene95').selectedIndex;mood=$('mood95').selectedIndex;
+ mode=type==='begin'?$('mode95').selectedIndex:1;
+ let pool=words();
+ if(type==='begin')queue=turns(scene);
+ else if(type==='weak'){
+   queue=[...scenes.flatMap((_,i)=>turns(i)),...pool.map(w=>quiz(w,'vi'))]
+   .filter(x=>weakness(x.key)>0).sort((a,b)=>weakness(b.key)-weakness(a.key)).slice(0,5);
+ }else{
+   pool=pool.map(w=>({...w,rank:weakness(w.key)+Math.random()*.4})).sort((a,b)=>b.rank-a.rank);
+   queue=pool.slice(0,5).map(w=>quiz(w,type));
+ }
+ if(!queue.length){$('note95').textContent='Chưa có mục phù hợp.';return}
+ pos=0;log=[];results=[];hints=0;start=Date.now();attempts=new Set();
+ shell(type==='begin'?scenes[scene].title:'Luyện nhanh',`<div class="pad95">
+ <div class="row95"><small id="step95"></small>${btn('koSub','한국어')}${btn('viSub','Tiếng Việt')}</div>
+ <div id="orb95"><img src="assets/noli-shiba.webp" width="108" alt="Noli"><span id="face95"></span></div>
+ <div id="status95" role="status"></div>
+ <div id="line95"></div>
+ <p id="goal95"></p><p id="sample95" lang="ko"></p>
+ <form id="form95"><input id="text95" maxlength="240" autocomplete="off" aria-label="Câu trả lời" placeholder="Nhập câu trả lời"><button>Gửi</button></form>
+ <div class="row95">${btn('mic','Micro')}${btn('hear','Nghe lại')}${btn('hint','Gợi ý')}${btn('skip','Bỏ qua')}</div>
+ <details id="history95"><summary>Lịch sử hội thoại</summary><div></div></details>
+ ${btn('finish','Kết thúc')}</div>`);
+ $('form95').onsubmit=e=>{e.preventDefault();submit($('text95').value)};
+ box.querySelector('[data-do=skip]').hidden=mode===2;
+ box.querySelector('[data-do=hint]').hidden=mode===2;
+ $('text95').oninput=()=>{if(hands||mic){stop();status('Đang nhập')}};
+ promptTurn();
+}
+function status(msg,phase=''){
+ $('status95').textContent=msg;$('orb95').dataset.phase=phase;
+ $('face95').textContent=phase==='listen'?'♫':phase==='good'?'★':['♡','✦','☾'][mood];
+ box.querySelector('[data-do=mic]').textContent=hands?'Tắt micro':'Micro';
+}
+function line(){
+ const q=queue[pos];
+ $('line95').innerHTML=q.kind==='talk'?'<strong lang="ko">'+(showKo?esc(q.ko):'•••')+'</strong><p>'+(showVi?esc(q.vi):'')+'</p>':
+ q.kind==='ear'?'♪':esc(q.kind==='ko'?q.ko:q.vi);
+ for(const [k,v] of [['koSub',showKo],['viSub',showVi]]){
+   const b=box.querySelector('[data-do='+k+']');b.hidden=q.kind!=='talk'||(mode===2&&k==='viSub');b.setAttribute('aria-pressed',v);
+ }
+}
+function promptTurn(){
+ const q=queue[pos];
+ $('step95').textContent=mode===2?'Lượt '+(pos+1):(pos+1)+' / '+queue.length;
+ line();
+ $('goal95').textContent=mode===2?'Trả lời bằng tiếng Hàn':q.goal;
+ $('sample95').textContent=mode===0?q.answers.split('/')[0]:'';
+ $('text95').value='';
+ status('Đến lượt bạn');
+ if(q.kind==='talk'||q.kind==='ear')speak();
+}
+function speak(){
+ const enable=hands;stop();hands=enable;
+ const token=gen;
+ status('Noli đang nói','talk');
+ function done(ok){
+   if(token!==gen)return;
+   if(!ok)hands=false;
+   if(hands)listen();else status(ok?'Đến lượt bạn':'Chưa phát được. Thử lại hoặc dùng bàn phím.');
+ }
+ window.KoreanVoice.speak(queue[pos].ko,{rate:[.8,1,.9][mood],onEnd:()=>done(true),onError:()=>done(false)});
+}
+function listen(){
+ stop();
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech)return status('Trình duyệt chưa hỗ trợ nhận giọng. Hãy nhập chữ.');
+ const token=gen;
+ try{
+   mic=new Speech();mic.lang=queue[pos].kind==='ko'?'vi-VN':'ko-KR';
+   mic.onresult=e=>{
+     if(token!==gen)return;
+     const answer=e.results[0][0].transcript;
+     mic=null;gen++;$('text95').value=answer;submit(answer);
+   };
+   mic.onerror=mic.onend=()=>{
+     if(token!==gen)return;
+     gen++;mic=null;hands=false;status('Micro đã dừng. Kiểm tra quyền, thử lại hoặc nhập chữ.');
+   };
+   hands=true;status('Đang nghe · tự gửi khi bạn ngừng nói','listen');mic.start();
+ }catch{stop();status('Không mở được micro. Hãy nhập chữ.')}
+}
+function history(){
+ $('history95').querySelector('div').innerHTML=log.map(x=>'<p>'+esc(x)+'</p>').join('');
+}
+function record(ok){
+ const key=queue[pos].key;
+ if(attempts.has(pos))return;
+ attempts.add(pos);
+ results.push({key,ok,model:queue[pos].answers.split('/')[0],goal:queue[pos].goal});
+}
+async function submit(raw){
+ const answer=raw.trim();if(!answer||pending)return;
+ const auto=hands;stop();const q=queue[pos];
+ if(mode===2){
+   pending=true;const token=gen;
+   status('Đang đợi Gemini…');
+   const past=log.slice(-12).map((text,i)=>({text:text.slice(text.indexOf('·')+2),role:i%2?'user':'model'}));
+   try{
+     const reply=await client().generate({systemPrompt:'Roleplay in polite beginner Korean only. One short reply and question. Scene: '+scenes[scene].title+'. Tone: '+['gentle','energetic','calm'][mood]+'. Current line: '+q.ko,history:past,userMessage:answer});
+     if(token!==gen)return;
+     if(!reply?.trim())throw Error();
+     queue.push({...q,ko:reply.trim(),vi:''});
+   }catch{
+     if(token===gen)status('Gemini chưa trả lời. Thử gửi lại hoặc kết thúc.');
+     return;
+   }finally{if(token===gen)pending=false}
+ }else{
+   const ok=matches(answer,q.answers);record(ok);
+   if(!ok){
+     status('Chưa khớp mẫu. Thử lại hoặc bỏ qua.');
+     $('sample95').textContent='Mẫu · '+q.answers.split('/')[0];
+     return;
+   }
+ }
+ log.push('Noli · '+(q.kind==='talk'?q.ko:q.goal),'Bạn · '+answer);history();
+ hands=auto;
+ if(++pos===queue.length)return finish();
+ promptTurn();
+}
+function finish(){
+ stop();pending=false;
+ const seconds=Math.floor((Date.now()-start)/1000);
+ const misses=results.filter(x=>!x.ok);
+ let saved=true;
+ if(results.length){
+   const scores={...stats()};
+   for(const {key,ok} of results){
+     const s={good:0,bad:0,...scores[key]};
+     if(ok)s.good++;else s.bad++;
+     scores[key]=s;
+   }
+   const prev=db.coach95;
+   db.coach95={scores};
+   saved=save();if(!saved)db.coach95=prev;
+ }
+ shell('Tổng kết',`<div class="pad95"><div class="hero95"><img src="assets/noli-shiba.webp" alt="" width="90"><h2>${pos===queue.length?'잘했어요!':'수고했어요!'}</h2>
+ ${Math.floor(seconds/60)} phút ${seconds%60} giây · ${pos} lượt hoàn thành</div>
+ ${mode===2?'Trò chuyện tự do · Không chấm điểm':`<p>${results.length-misses.length}/${results.length} khớp mẫu lần đầu · ${hints} lần mở gợi ý</p>
+ <p>${saved?'Kết quả luyện được lưu trên thiết bị.':'Chưa lưu được kết quả.'}</p>
+ ${misses.map(x=>'<p>'+esc(x.goal)+'<br><b>'+esc(x.model)+'</b></p>').join('')}`}
+ <details id="history95"><summary>Xem lại lượt trả lời</summary><div></div></details>${btn('again','Luyện tiếp')}</div>`);
+ history();queue=null;
+}
+box.onclick=e=>{
+ const a=e.target.closest('button')?.dataset.do;if(!a)return;
+ if(a==='close'){if(queue)return finish();box.close();return}
+ if(a==='finish')return finish();
+ if(pending)return;
+ if(a==='again')return setup();
+ if(['begin','ko','vi','ear','weak'].includes(a))return begin(a);
+ if(a==='mic'){if(hands){stop();status('Đã tắt micro')}else listen()}
+ if(a==='hear')speak();
+ if(a==='koSub'){showKo=!showKo;line()}
+ if(a==='viSub'){showVi=!showVi;line()}
+ if(a==='hint'){hints++;$('sample95').textContent=queue[pos].answers.split('/')[0]}
+ if(a==='skip'){stop();record(false);if(++pos===queue.length)finish();else promptTurn()}
+};
+box.oncancel=e=>{if(queue){e.preventDefault();finish()}};
+box.onclose=()=>{stop();log=[];box.replaceChildren()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&box.open&&queue){stop();pending=false;status('Đã tạm dừng. Bấm Micro để tiếp tục.')}
+});
+$('open95').onclick=()=>{setup();box.showModal()};
+})();

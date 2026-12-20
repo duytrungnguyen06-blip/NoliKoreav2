@@ -152,3 +152,19 @@ test('Closing study cancels a pending mic request and failed setup releases trac
   assert.equal(stopped,2);
   assert.equal(s.isRecording(),false);
 });
+
+test('Noli Voice · three scenes per lesson, complete turns and answer variants',()=>{
+  const {scenes,matches}=require('../site/coach.js');
+  assert.equal(scenes.length,24);
+  assert.equal(new Set(scenes.map(s=>s.title)).size,24);
+  for(const scene of scenes){
+    assert.ok(scene.turns.length>=2);
+    for(const turn of scene.turns){
+      assert.equal(turn.length,4);
+      assert.ok(turn.every(Boolean));
+      assert.ok(matches(turn[3].split('/')[0],turn[3]));
+      assert.ok(!matches('???',turn[3]));
+    }
+  }
+  assert.ok(matches('사과 3개 주세요!',scenes[15].turns[1][3]));
+});
