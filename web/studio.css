@@ -133,3 +133,6 @@ body #reviewView.no-work>:is(#itemReviewSection,#mistakesView,#reviewUnifiedHero
  #mainContent .view.active .quick9 button{font-size:14px}
  #mainContent #packs9>div{flex-direction:column;align-items:flex-start}
 }
+.wb-loop{cursor:pointer;background:var(--wash);color:var(--blue);border:1px solid var(--line);border-radius:12px;min-height:36px;padding:5px 10px;font:inherit;font-size:13px}
+.wb-loop:disabled{opacity:.6;cursor:default}
+body #wbReviewBody .wb-audio-top{flex-wrap:wrap}

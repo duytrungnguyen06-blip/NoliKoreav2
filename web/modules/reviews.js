@@ -86,19 +86,20 @@ function renderReviewUnifiedHero(dueLessons, dueItemsCount) {
   const hero = $("reviewUnifiedHero");
   if (!hero) return;
   const activeMistakes = (db.mistakes || []).filter((m) => (m.correctStreak || 0) < 2).length;
+  const workbook = window.NoliToday?.pending() || [];
   const totalWork = dueLessons.length + dueItemsCount + activeMistakes;
   hero.innerHTML = `
     <div class="unified-hero-card">
       <div class="unified-hero-info">
-        <div class="unified-hero-title">⚡ Phiên ôn thông minh FSRS</div>
+        <div class="unified-hero-title">Tổng quan ôn tập</div>
         <div class="unified-hero-meta">
-          <span>📓 <b>${activeMistakes}</b> lỗi cần sửa</span>
+          <span>📓 <b>${activeMistakes + workbook.length}</b> lỗi cần sửa</span>
           <span>🧩 <b>${dueItemsCount}</b> mục đến hạn</span>
           <span>📚 <b>${dueLessons.length}</b> bài cần ôn</span>
         </div>
       </div>
       <button type="button" class="btn btn-primary unified-hero-cta" onclick="window.NoliInfiniteStream?.open({ mode: ${activeMistakes} ? 'mistakes' : 'global' })">
-        ${totalWork ? "⚡ Ôn hết ngay (5 phút)" : "♾️ Lướt ôn tự do"}
+        ${totalWork ? "Luyện nhanh" : "Ôn tự do"}
       </button>
     </div>`;
 }

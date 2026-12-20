@@ -106,6 +106,26 @@ def exercise(browser, url, width):
           NoliWorkbook.closeReview();
         }
     }""")
+    # Real textbook item and session handoff on an offline profile.
+    nav('curriculum')
+    page.evaluate("SeoulUI.setTheme('dark')")
+    page.locator('.lesson-card-title').nth(5).click()
+    page.locator('.focus-entry').click()
+    for i in range(8):
+        page.locator('#focus9 .go9').click()
+    expect(page.locator('#focus9 h2')).to_have_text('사과')
+    expect(page.locator('#focus9 .scene')).to_be_visible()
+    assert page.evaluate("document.querySelector('#focus9 .reader').scrollWidth<=innerWidth")
+    page.evaluate("""() => {
+        for(let i=9;i<28;i++)document.querySelector('#focus9 .go9').click();
+    }""")
+    page.locator('#focus9 .go9').click()
+    expect(page.locator('#recallTab.active')).to_be_visible()
+    page.evaluate('closeStudyModal()')
+    page.reload()
+    expect(page.locator('#today9 .cover h2')).to_have_text('Mua sắm')
+    page.locator('#today9 .go9').click()
+    expect(page.locator('#recallTab.active')).to_be_visible()
     page.close()
     if errors:
         raise RuntimeError(errors)

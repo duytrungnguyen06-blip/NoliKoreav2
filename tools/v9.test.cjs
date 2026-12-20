@@ -82,3 +82,25 @@ test('V9 • five repeated words, both orders, only source lesson changes',()=>{
   }
   assert.equal(cases,10);
 });
+test('Studio • loop A to B, cancel loop, export cursor without changing SRS',()=>{
+  const {ctx,a,db}=fixture();
+  let time=2,listener;
+  ctx.document.querySelectorAll=()=>[];
+  const player={currentTrack:'sample',isPlaying:true,onChange:fn=>listener=fn,
+    getCurrentTime:()=>time,seek:t=>time=t,setSpeed:()=>{}};
+  ctx.KoreanVoice={nativeAudio:player};
+  const btn={closest:()=>({dataset:{file:'sample'}})};
+  const wb=ctx.NoliWorkbook;
+  wb.setSpeed(1);
+  wb.loopSegment(btn);
+  time=5;wb.loopSegment(btn);
+  assert.equal(time,2);
+  time=6;listener('timeupdate');assert.equal(time,2);
+  wb.loopSegment(btn);time=7;listener('timeupdate');assert.equal(time,7);
+  db.reading9={lesson:{id:'b1a_l6-item-9',at:Date.now()}};
+  a.save(db);
+  const next=a.parse(a.export(db));
+  assert.deepEqual(next.reading9,db.reading9);
+  assert.deepEqual(next.itemReviews,db.itemReviews);
+  assert.throws(()=>a.replace({...db,reading9:'bad'},'invalid'));
+});

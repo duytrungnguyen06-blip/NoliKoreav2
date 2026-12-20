@@ -114,11 +114,35 @@ window.NoliWorkbook = (() => {
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  let loop = null;
+  function loopSegment(btn) {
+    const player = window.KoreanVoice?.nativeAudio;
+    const file = btn.closest('.wb-audio-box').dataset.file;
+    if (!player || player.currentTrack !== file) return;
+    const now = player.getCurrentTime();
+    if (!loop || loop.file !== file) loop = {file, start:now};
+    else if (loop.end != null) loop = null;
+    else if (now >= loop.start + 0.5) {
+      loop.end = now;
+      player.seek(loop.start);
+    } else {
+      btn.textContent = 'B sau A ≥ 0,5s';
+      return;
+    }
+    syncAudioDom();
+  }
   function syncAudioBox(box, ev = 'sync') {
     const player = window.KoreanVoice?.nativeAudio;
     if (!box || !player) return;
     const file = box.dataset.file;
     const isCurrent = player.currentTrack === file;
+    const loopBtn = box.querySelector('.wb-loop');
+    if (loopBtn) {
+      loopBtn.disabled = !isCurrent;
+      const segment = isCurrent && loop?.file === file ? loop : null;
+      loopBtn.textContent = !segment ? 'Đặt A' : segment.end == null ? 'Đặt B' : 'Tắt lặp';
+      loopBtn.title = segment ? 'Từ ' + fmtTime(segment.start) + (segment.end == null ? '' : ' đến ' + fmtTime(segment.end)) : 'Phát audio rồi chọn đầu đoạn lặp';
+    }
     const playBtn = box.querySelector('.wb-play-btn');
     const curEl = box.querySelector('.wb-cur-time');
     const durEl = box.querySelector('.wb-dur-time');
@@ -160,12 +184,15 @@ window.NoliWorkbook = (() => {
     AUDIO_EVENT_BOUND.done = true;
     const player = window.KoreanVoice.nativeAudio;
     player.onChange((ev) => {
+      if (loop?.end != null && player.currentTrack === loop.file && player.isPlaying &&
+          player.getCurrentTime() >= loop.end) player.seek(loop.start);
       document.querySelectorAll('.wb-audio-box').forEach((box) => syncAudioBox(box, ev));
     });
   }
 
   function playFile(file) {
     bindAudioListener();
+    if (loop?.file !== file) loop = null;
     state.activeAudioFile = file;
     const player = window.KoreanVoice?.nativeAudio;
     if (!player) return;
@@ -178,6 +205,7 @@ window.NoliWorkbook = (() => {
   }
 
   function stopFile() {
+    loop = null;
     const player = window.KoreanVoice?.nativeAudio;
     if (player && state.activeAudioFile && player.currentTrack === state.activeAudioFile) {
       player.stop();
@@ -224,6 +252,7 @@ window.NoliWorkbook = (() => {
             <b>${esc(title)}</b>
           </div>
           <div class="wb-speed-group">
+            <button type="button" class="wb-loop" onclick="NoliWorkbook.loopSegment(this)">Đặt A</button>
             ${[0.5, 0.75, 1.0, 1.25].map((r) => `<button type="button" class="wb-speed-btn ${Math.abs(spd - r) < 0.08 ? 'active' : ''}" data-speed="${r}" onclick="NoliWorkbook.setSpeed(${r})">${r}x</button>`).join('')}
           </div>
         </div>
@@ -1091,6 +1120,7 @@ window.NoliWorkbook = (() => {
   }
 
   return {
+    loopSegment,
     retry,
     playFile,
     stopFile,
