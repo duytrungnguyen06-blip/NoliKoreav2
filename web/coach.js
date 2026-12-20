@@ -44,8 +44,21 @@ function stop(){
  window.KoreanVoice?.stop();
  if($('orb95'))$('orb95').dataset.phase='';
 }
-function shell(title,html){
- box.innerHTML='<div class="top95"><strong>'+esc(title)+'</strong>'+btn('close','Đóng ×')+'</div>'+html;
+const icons={
+ mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3',
+ hear:'M3 11h4l5-5v13l-5-5H3ZM16 9q3 3 0 6M19 6q6 6 0 12',
+ hint:'M9 18c0-5-4-4-4-9a7 7 0 1 1 14 0c0 5-4 4-4 9ZM10 22h4',
+ skip:'M5 5l10 7-10 7ZM19 5v14',
+ history:'M3 12a9 9 0 1 0 3-6L3 9m0-5v5h5m4-2v6l3 2',
+ finish:'M2 14q10-11 20 0l-3 4-4-2v-3h-6v3l-4 2Z'
+};
+function icon(id){
+ return '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>';
+}
+function control(id,label){return btn(id,icon(id)+'<span>'+label+'</span>')}
+function shell(title,html,call=false){
+ box.classList.toggle('calling',call);
+ box.innerHTML='<div class="top95"><strong>'+esc(title)+'</strong>'+(call?control('finish','Kết thúc'):btn('close','Đóng ×'))+'</div>'+html;
  box.scrollTop=0;
 }
 function words(){
@@ -63,21 +76,26 @@ function setup(){
    return total?'<p>'+label+' · '+hits+'/'+total+' lượt khớp mẫu<progress style="width:100%" max="'+total+'" value="'+hits+'"></progress></p>':'';
  }).join('');
  shell('Noli Voice',`<div class="pad95">
- <div class="hero95"><img src="assets/noli-shiba.webp" width="88" alt=""><h2>오늘은 뭐 할까요?</h2>Hôm nay mình luyện gì nhỉ?</div>
+ <div class="preview951"><div><small id="lesson951"></small><h2 id="title951"></h2><span id="goal951"></span></div><span class="scene" id="art951" aria-hidden="true"></span></div>
  <label>Tình huống<select id="scene95">${opts(scenes.map((s,i)=>'Bài '+(1+Math.floor(i/3))+' · '+s.title))}</select></label>
- <label>Chế độ<select id="mode95">${opts(['Có câu mẫu','Tự trả lời','Tự do · Gemini'])}</select></label>
- <label>Giọng điệu<select id="mood95">${opts(['Dịu dàng','Năng động','Điềm tĩnh'])}</select></label>
+ <div class="pair951"><label>Chế độ<select id="mode95">${opts(['Có câu mẫu','Tự trả lời','Tự do · Gemini'])}</select></label>
+ <label>Giọng điệu<select id="mood95">${opts(['Dịu dàng','Năng động','Điềm tĩnh'])}</select></label></div>
  <p id="note95"></p>${btn('begin','Bắt đầu hội thoại')}
- <h3>Nhớ từ · 5 lượt</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
+ <h3>Ôn nhanh · 5 từ</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
  <h3>Kết quả luyện có đáp án</h3>${groups}<p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${weak} mục sai nhiều hơn đúng</p>
  ${bad?btn('weak','Ôn lại các mục từng sai'):''}</div>`);
  for(const [id,v] of [['scene95',scene],['mode95',mode],['mood95',mood]])$(id).selectedIndex=v;
  function notice(){
    const live=$('mode95').selectedIndex===2;
+   const i=$('scene95').selectedIndex, art=Math.floor(i/3);
+   $('lesson951').textContent='SEOUL 1A  ·  BÀI '+(art+1)+(live?'  ·  TỰ DO':'  ·  '+scenes[i].turns.length+' LƯỢT');
+   $('title951').textContent=scenes[i].title;
+   $('goal951').textContent=scenes[i].turns[0][0];
+   $('art951').style.backgroundPosition=(art%3*50)+'% '+(Math.floor(art/3)*50)+'%';
    $('note95').textContent=(live?'Gemini nhận nội dung cuộc trò chuyện, có thể tính phí. '+(client()?.hasApiKey()?'':'Cần đặt khóa Gemini trong Cài đặt. '):'Kịch bản dùng được ngoại tuyến bằng bàn phím. ')+'Micro có thể gửi âm thanh đến dịch vụ nhận giọng của trình duyệt.';
    box.querySelector('[data-do=begin]').disabled=live&&!client()?.hasApiKey();
  }
- $('mode95').onchange=notice;notice();
+ $('scene95').onchange=$('mode95').onchange=notice;notice();
 }
 function turns(n){
  return scenes[n].turns.map(([ko,vi,goal,answers],i)=>({ko,vi,goal,answers,key:'s'+n+'-'+i,kind:'talk'}));
@@ -100,15 +118,19 @@ function begin(type){
  if(!queue.length){$('note95').textContent='Chưa có mục phù hợp.';return}
  pos=0;log=[];results=[];hints=0;start=Date.now();attempts=new Set();
  shell(type==='begin'?scenes[scene].title:'Luyện nhanh',`<div class="pad95">
- <div class="row95"><small id="step95"></small>${btn('koSub','한국어')}${btn('viSub','Tiếng Việt')}</div>
- <div id="orb95" data-tone="${mood}"><img src="assets/noli-shiba.webp" width="108" alt="Noli"><span id="face95"></span></div>
+ <div class="row95 subs951"><small id="step95"></small>${btn('koSub','한국어')}${btn('viSub','Tiếng Việt')}</div>
+ <progress id="meter951" aria-label="Lượt hiện tại"></progress>
+ <div id="scroll951"><div class="middle951"><div id="orb95" data-tone="${mood}"><img src="assets/noli-shiba.webp" width="108" alt="Noli"><span id="face95"></span></div>
  <div id="status95" role="status"></div>
  <div id="line95"></div>
- <p id="goal95"></p><p id="sample95" lang="ko"></p>
+ <section class="cue951"><small>NHIỆM VỤ</small><p id="goal95"></p><p id="sample95"></p></section></div>
+ <div id="history95" hidden><h3>Lịch sử phiên</h3><div></div></div></div>
+ <div class="dock951">
  <form id="form95"><input id="text95" maxlength="240" autocomplete="off" aria-label="Câu trả lời" placeholder="Nhập câu trả lời"><button>Gửi</button></form>
- <div class="row95">${btn('mic','Micro')}${btn('hear','Nghe lại')}${btn('hint','Gợi ý')}${btn('skip','Bỏ qua')}</div>
- <details id="history95"><summary>Lịch sử hội thoại</summary><div></div></details>
- ${btn('finish','Kết thúc')}</div>`);
+ <div class="controls951">${control('history','Lịch sử')}${control('hear','Nghe lại')}${control('mic','Micro')}${control('hint','Gợi ý')}${control('skip','Bỏ qua')}</div></div></div>`,true);
+ $('meter951').hidden=mode===2;
+ $('form95').onfocusin=()=>box.classList.add('typing951');
+ $('form95').onfocusout=()=>box.classList.remove('typing951');
  $('form95').onsubmit=e=>{e.preventDefault();submit($('text95').value)};
  box.querySelector('[data-do=skip]').hidden=mode===2;
  box.querySelector('[data-do=hint]').hidden=mode===2;
@@ -118,7 +140,9 @@ function begin(type){
 function status(msg,phase=''){
  $('status95').textContent=msg;$('orb95').dataset.phase=phase;
  $('face95').textContent=phase==='listen'?'♫':phase==='good'?'★':['♡','✦','☾'][mood];
- box.querySelector('[data-do=mic]').textContent=phase==='talk'?'Nói ngay':hands?'Tắt micro':'Micro';
+ const button=box.querySelector('[data-do=mic]');
+ button.setAttribute('aria-pressed',String(phase==='listen'));
+ button.querySelector('span').textContent=phase==='talk'?'Nói ngay':hands?'Tắt micro':'Micro';
 }
 function line(){
  const q=queue[pos];
@@ -131,6 +155,9 @@ function line(){
 function promptTurn(){
  const q=queue[pos];
  box.querySelector('[data-do=hint]').hidden=mode!==1;
+ $('meter951').max=queue.length;
+ $('meter951').value=pos+1;
+ toggleHistory(false);
  $('step95').textContent=mode===2?'Lượt '+(pos+1):(pos+1)+' / '+queue.length;
  line();
  $('goal95').textContent=mode===2?'Trả lời bằng tiếng Hàn':q.goal;
@@ -169,8 +196,14 @@ function listen(){
    hands=true;status('Đang nghe · tự gửi khi bạn ngừng nói','listen');mic.start();
  }catch{stop();status('Không mở được micro. Hãy nhập chữ.')}
 }
+function toggleHistory(open){
+ $('history95').hidden=!open;
+ box.querySelector('.middle951').hidden=open;
+ box.querySelector('[data-do=history]').setAttribute('aria-pressed',String(open));
+ $('scroll951').scrollTop=open?$('scroll951').scrollHeight:0;
+}
 function history(){
- $('history95').querySelector('div').innerHTML=log.map(x=>'<p>'+esc(x)+'</p>').join('');
+ $('history95').querySelector('div').innerHTML=log.length?log.map((x,i)=>'<p class="'+(i%2?'me951':'them951')+'">'+esc(x)+'</p>').join(''):'<p>Chưa có lượt trả lời.</p>';
 }
 function record(ok){
  const key=queue[pos].key;
@@ -239,11 +272,18 @@ box.onclick=e=>{
  if(pending)return;
  if(a==='again')return setup();
  if(['begin','ko','vi','ear','weak'].includes(a))return begin(a);
+ if(a==='history')return toggleHistory($('history95').hidden);
+ if(['mic','hear','hint'].includes(a))toggleHistory(false);
  if(a==='mic'){if(mic){stop();status('Đã tắt micro')}else listen()}
  if(a==='hear')speak();
  if(a==='koSub'){showKo=!showKo;line()}
  if(a==='viSub'){showVi=!showVi;line()}
- if(a==='hint'){hints++;$('sample95').textContent=queue[pos].answers.split('/')[0]}
+ if(a==='hint'){
+   const sample=$('sample95');
+   if(!sample.textContent){hints++;sample.textContent=queue[pos].answers.split('/')[0]}
+   else sample.textContent='';
+   sample.scrollIntoView({block:'nearest'});
+ }
  if(a==='skip'){stop();record(false);if(++pos===queue.length)finish();else promptTurn()}
 };
 box.oncancel=e=>{if(queue){e.preventDefault();finish()}};
@@ -251,5 +291,13 @@ box.onclose=()=>{stop();log=[];box.replaceChildren()};
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&box.open&&queue){stop();pending=false;$('text95').disabled=false;status('Đã tạm dừng. Bấm Micro để tiếp tục.')}
 });
-$('open95').onclick=()=>{setup();box.showModal()};
+function fitViewport(){
+ if(!box.open)return;
+ const v=window.visualViewport;
+ box.style.setProperty('--room951',(v?.height||innerHeight)+'px');
+ box.style.setProperty('--top951',(v?.offsetTop||0)+'px');
+}
+window.visualViewport?.addEventListener('resize',fitViewport);
+window.visualViewport?.addEventListener('scroll',fitViewport);
+$('open95').onclick=()=>{setup();box.showModal();fitViewport()};
 })();

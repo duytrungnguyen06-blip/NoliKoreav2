@@ -1,4 +1,4 @@
-# NoliKorea · 9.5.0 · Seoul 1A
+# NoliKorea · 9.5.1 · Seoul 1A
 
 Ứng dụng học tiếng Hàn Seoul 1A với 8 bài, 224 mục, Workbook, luyện nghe và ôn tập. Tiến độ được lưu trên thiết bị. Gemini là tùy chọn.
 

@@ -113,8 +113,31 @@ def exercise(browser, url, width):
     page.locator('#open95').click()
     coach=page.locator('#coach95')
     expect(coach.locator('#scene95 option')).to_have_count(24)
+    coach.locator('#scene95').select_option(index=0)
+    expect(coach.locator('#title951')).to_have_text('Gặp bạn mới')
+    coach.locator('#scene95').select_option(index=15)
+    expect(coach.locator('#title951')).to_have_text('Cửa hàng trái cây')
     coach.locator('[data-do=begin]').click()
-    assert coach.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    def check_call(w,h):
+        page.set_viewport_size({'width':w,'height':h})
+        page.wait_for_function('''() => {
+          const d=document.querySelector('#coach95');
+          const inside=e=>{const r=e.getBoundingClientRect();
+            return r.bottom<=innerHeight+1 && r.top>=-1 && r.left>=-1 && r.right<=innerWidth+1 && r.height>=44};
+          return d.scrollWidth<=d.clientWidth+1 && ['[data-do=mic]','[data-do=finish]','#text95'].every(s=>inside(d.querySelector(s)))
+            && d.querySelector('#scroll951').clientHeight>60;
+        }''')
+    if width==390:
+        check_call(844,390)
+        check_call(320,568)
+    check_call(width,850)
+    coach.locator('[data-do=history]').click()
+    expect(coach.locator('#history95')).to_be_visible()
+    coach.locator('[data-do=history]').click()
+    expect(coach.locator('#line95')).to_be_visible()
+    coach.locator('[data-do=viSub]').click()
+    expect(coach.locator('#line95')).not_to_contain_text('Xin chào')
+    coach.locator('[data-do=viSub]').click()
     for answer in ['안녕하세요','사과 얼마예요?', '사과 세 개 주세요','모두 얼마예요','여기요 감사합니다']:
         coach.locator('#text95').fill(answer)
         coach.locator('#text95').press('Enter')
@@ -122,6 +145,10 @@ def exercise(browser, url, width):
     coach.locator('[data-do=again]').click()
     coach.locator('[data-do=weak]').click()
     expect(coach).to_contain_text('Hỏi giá táo')
+    coach.locator('[data-do=hint]').click()
+    expect(coach.locator('#sample95')).to_be_visible()
+    coach.locator('[data-do=hint]').click()
+    expect(coach.locator('#sample95')).to_be_hidden()
     coach.locator('[data-do=finish]').click()
     coach.locator('[data-do=again]').click()
     coach.locator('[data-do=vi]').click()
