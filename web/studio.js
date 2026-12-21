@@ -42,7 +42,9 @@ window.Studio = (() => {
     const normal=l.session && (l.lastOpenedAt||0)>(db.reading9?.[keyOf(chosen)]?.at||0);
     const txt=normal?'Tiếp tục phiên học':time(chosen)?'Tiếp tục học':'Bắt đầu học';
     const lessonTag=i<0?chosen.b.name:'Seoul 1A　/　Bài '+(i+1);
-    const html='<h1>Hôm nay</h1><div class="home-grid"><article class="cover"><div><small>'+esc(lessonTag)+'</small><h2>'+esc(label)+'</h2><p lang="ko">'+esc(ko)+'</p><progress max="'+n+'" value="'+(pos+1)+'"></progress><span>'+(normal?'Phiên đang học':'Mục '+(pos+1)+' / '+n)+'</span></div>'+scene(i<0?1:i)+
+    const hour=new Date().getHours();
+    const hello=hour<5?'Chào bạn':hour<12?'Chào buổi sáng':hour<18?'Chào buổi chiều':'Chào buổi tối';
+    const html='<div class="hello99"><span>'+hello+' · '+new Date().toLocaleDateString('vi-VN')+'</span><button data-act="coach99">Noli Coach ↗</button></div><h1>Hôm nay</h1><div class="home-grid"><article class="cover"><div><small>'+esc(lessonTag)+'</small><h2>'+esc(label)+'</h2><p lang="ko">'+esc(ko)+'</p><progress max="'+n+'" value="'+(pos+1)+'"></progress><span>'+(normal?'Phiên đang học':'Mục '+(pos+1)+' / '+n)+'</span></div>'+scene(i<0?1:i)+
       '<button class="go9" data-act="resume">'+txt+icon('arrow')+'</button></article>'+
       '<div class="home-side"><h2>Cần ôn</h2><div class="rows9">'+(count||errors?
       '<button data-act="due">'+icon('clock')+'Đến hạn <b>'+count+'</b> ›</button><button data-act="wrong">'+icon('mark')+'Câu sai <b>'+errors+'</b> ›</button>':
@@ -54,6 +56,7 @@ window.Studio = (() => {
     bar.onclick=drills.onclick=e=>{
       const a=e.target.closest('button')?.dataset.act;
       if(!a)return;
+      if(a==='coach99')return $('open95').click();
       if(a==='resume')return normal?full(chosen):start(chosen);
       if(a==='wrong'||a==='due'){
         SeoulUI.navigate('review');

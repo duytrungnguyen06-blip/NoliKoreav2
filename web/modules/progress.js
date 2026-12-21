@@ -1,6 +1,7 @@
 /* KLA v4.1 progress.js */
 function renderProgress() {
   renderStreakHabitCard();
+  window.Journey?.render();
   document.getElementById("dailyStats")?.remove();
 
   const totalLessons = db.stages.reduce(

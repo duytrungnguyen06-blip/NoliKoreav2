@@ -112,6 +112,15 @@
     unique(input.stages);
     const data = removeHanjaAnnotations(clone(input));
     if (data.workbook !== undefined) data.workbook = workbook(data.workbook);
+    if (data.coach95 !== undefined) {
+      object(data.coach95, "Kết quả Noli");
+      object(data.coach95.scores, "Lượt luyện");
+      for (const s of Object.values(data.coach95.scores)) {
+        object(s, "Điểm luyện");
+        for (const n of [s.good, s.bad, s.help ?? 0, s.run ?? 0])
+          if (!Number.isSafeInteger(n) || n < 0) fail("Số lượt luyện không hợp lệ.");
+      }
+    }
     if (data.reading9 !== undefined) {
       object(data.reading9, "Vị trí đọc");
       for (const cursor of Object.values(data.reading9)) {

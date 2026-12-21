@@ -168,3 +168,21 @@ test('Noli Voice · three scenes per lesson, complete turns and answer variants'
   }
   assert.ok(matches('사과 3개 주세요!',scenes[15].turns[1][3]));
 });
+
+test('Coach separates aided success and retires after two independent first attempts',()=>{
+ const {priority,assess}=require('../site/coach.js');
+ let s=assess({good:1,bad:1},true,true);
+ assert.equal(s.run,0);
+ assert.equal(s.help,1);
+ assert.ok(priority(s)>0);
+ s=assess(s,true,false);
+ assert.ok(priority(s)>0);
+ s=assess(s,true,false);
+ assert.equal(priority(s),0);
+ assert.ok(priority(assess(s,false,false))>0);
+ const {a,db}=fixture();
+ db.coach95={scores:{s0:s}};
+ assert.deepEqual(a.parse(a.export(db)).coach95,db.coach95);
+ db.coach95.scores.s0.good=-1;
+ assert.throws(()=>a.save(db));
+});

@@ -343,3 +343,35 @@ body:has(#coach95[open]){overflow:hidden}
  #coach95 .controls951 button{min-height:44px}
  #coach95 .controls951 [data-do=mic]{height:48px;border-radius:20px;aspect-ratio:auto}
 }
+
+/* Seoul 1A · 9.9 */
+.hello99,.rail99,#days99>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hello99{justify-content:space-between;color:var(--sub);font-size:14px}
+#homeView #today9 .hello99 button,.rail99 button{background:var(--wash);color:var(--blue);font-weight:650;padding:8px 14px;min-height:44px;border:0;border-radius:15px}
+#lessonList .rail99{grid-column:1/-1;position:static;width:100%;background:transparent;box-shadow:none;padding:5px 0}
+.rail99 button{min-width:44px;flex:auto;cursor:pointer}
+.lesson-card[data-study]:focus{outline:3px solid var(--blue);outline-offset:2px}
+.journal99{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:16px;margin:14px 0;color:var(--ink);line-height:1.5}
+.journal99 summary{padding:10px 0;font-weight:650;cursor:pointer}
+.journal99 p,#days99{font-size:14px;color:var(--sub)}
+#calendar99{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+#calendar99 span{display:grid;place-items:center;background:var(--paper);border-radius:8px;min-height:32px;color:var(--sub);font-size:13px}
+#calendar99 .done{background:#1556da;color:white;font-weight:700}
+#days99>div{padding:8px 0;border-bottom:1px solid var(--line)}
+#settingsView .settings-section{border-radius:18px;border:1px solid var(--line);padding:16px;margin-bottom:14px;background:var(--surface);color:var(--ink)}
+#settingsView button{min-height:44px;max-width:100%;white-space:normal}
+#coach95 .journal99{background:var(--soft);border:0}
+#coach95 .journal99 strong{color:var(--blue)}
+#orb95[data-phase=think] #face95{font-size:28px}
+#orb95[data-phase=retry]{outline:3px solid #d5a448}
+#orb95[data-phase=think]{outline:3px dotted var(--blue)}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes nod99{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px) rotate(5deg)}70%{transform:translateY(1px) rotate(-4deg)}}
+ @keyframes ponder99{to{transform:rotate(-8deg) translateY(-3px)}}
+ @keyframes ring99{from{opacity:.75;transform:scale(.95)}to{opacity:0;transform:scale(1.28)}}
+ #orb95[data-phase=think] img,#orb95[data-phase=listen] img{animation:ponder99 1.3s ease-in-out alternate infinite}
+ #orb95[data-phase=listen]::after{content:"";position:absolute;inset:0;border:2px solid #179d85;border-radius:50%;animation:ring99 1.7s ease-out infinite}
+ #orb95[data-phase=retry] img{animation:ponder99 .5s alternate 2}
+ #orb95.cheer99,.celebrate99 img{animation:nod99 .64s ease-out}
+ #open95:hover img{animation:nod99 .6s}
+}
