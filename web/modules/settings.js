@@ -70,7 +70,7 @@ function restoreData() {
 function resetAllData() {
   if (
     confirm(
-      "Xóa giáo trình và tiến độ hiện tại? Ứng dụng sẽ tạo bản khôi phục trước khi xóa.",
+      "Xóa giáo trình và tiến độ hiện tại? Bản sao theo ngày vẫn còn trong Cài đặt. Ứng dụng sẽ tạo bản khôi phục trước khi xóa.",
     )
   )
     replaceData({ stages: [], workbook: {} }, "Trước khi xóa dữ liệu");

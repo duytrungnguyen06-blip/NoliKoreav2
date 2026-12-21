@@ -48,6 +48,7 @@ window.NoliToday = (() => {
   function packs() {
     const root=$('packs9');
     if(!root || typeof AUDIO_MAP==='undefined')return;
+    root.querySelectorAll(':scope > div').forEach(row=>row.remove());
     for(const [lid,entry] of Object.entries(AUDIO_MAP)) {
       const review=WORKBOOK_REVIEWS.find(r=>r.lessons.includes(lid));
       const files=[...new Set([...entry.tracks.map(t=>t.file),WORKBOOK_PATTERNS[lid]?.file,
@@ -91,5 +92,5 @@ window.NoliToday = (() => {
       setTimeout(()=>msg.hidden=true,6500);
     }
   },true);
-  return {render,pending,syncPacks,download};
+  return {render,pending,syncPacks,download,refreshPacks:packs};
 })();

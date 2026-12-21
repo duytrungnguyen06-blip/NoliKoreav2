@@ -294,6 +294,7 @@ function save() {
   try {
     window.TabSync?.assertWritable();
     dataStore.save(db);
+    window.Journey?.checkpoint();
     $("dataNotice")?.remove();
   } catch (e) {
     if (e.code === "STALE_DATA" || e.code === "READ_ONLY_TAB") {

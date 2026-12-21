@@ -1,4 +1,4 @@
-# NoliKorea · 9.5.1 · Seoul 1A
+# NoliKorea · 9.9.0 · Seoul 1A
 
 Ứng dụng học tiếng Hàn Seoul 1A với 8 bài, 224 mục, Workbook, luyện nghe và ôn tập. Tiến độ được lưu trên thiết bị. Gemini là tùy chọn.
 
@@ -73,3 +73,21 @@ Hình minh họa được tạo riêng cho tám chủ đề Seoul 1A. Mẫu câu
 - 9.3 ưu tiên mục có tỷ lệ chưa khớp cao. Thống kê riêng trong coach95, không sửa lịch ôn SRS. Lưu số lượt khi kết thúc, không lưu lời thoại vào tiến độ.
 - 9.4 có 24 kịch bản ngắn, ba tình huống mỗi bài. Đáp án đối chiếu mẫu sau khi bỏ khoảng trắng và dấu câu. Không dùng để kết luận trình độ hay phát âm. Chế độ tự do dùng Gemini theo lượt, cần mạng và khóa riêng.
 - 9.5 ba giọng điệu điều chỉnh tốc độ giọng đọc và hướng dẫn AI. Bật micro để tự gửi từng lượt, chạm Micro khi Noli đang nói để ngắt lời. Nhận giọng và phát âm tùy thiết bị, có thể cần mạng. Kịch bản bằng chữ hoạt động ngoại tuyến sau khi tải ứng dụng.
+
+## Kế hoạch triển khai 9.5.2 đến 9.9
+
+Các chặng dưới đây được gộp vào bản 9.9.0 để chỉ phải cập nhật bộ nhớ ngoại tuyến một lần.
+
+| Chặng | Thay đổi | Nghiệm thu |
+|---|---|---|
+| 9.5.2 | Cài đặt có kho IndexedDB giữ lần lưu đầu tiên trong tối đa 7 ngày có thay đổi. Xuất, phục hồi hoặc xóa riêng bản sao. Quản lý dung lượng audio. | Kiểm tra dữ liệu cũ, xung đột tab, xuất và nhập. Sao lưu tự động không thay thế tệp JSON ngoài thiết bị. |
+| 9.6 | Hôm nay có lời chào và đường vào Coach. Giáo trình cho chọn nhanh từng bài. Cá nhân hiển thị 28 ngày học. | Kiểm tra trên màn hình nhỏ và chế độ tối. |
+| 9.7 | Noli Coach tách nghe viết, đọc hiểu, viết từ và hội thoại. Đánh dấu trợ giúp, ưu tiên lỗi trong lượt ôn 3, 5 hoặc 10 mục. | Giữ nhóm từ vựng cũ riêng. Hai lần tự nhớ liên tiếp đưa mục ra khỏi hàng ưu tiên đến khi sai hoặc cần trợ giúp. |
+| 9.8 | Chỉ nghe, tốc độ tùy chọn, chữ tạm trong lúc nhận giọng, hủy chờ phản hồi. | Kịch bản ngoại tuyến bằng chữ, mô phỏng giọng và Gemini. Thử riêng Safari, micro và mạng thật. |
+| 9.9 | Noli phản ứng khi nghe, suy nghĩ, thử lại, trả lời đúng và kết thúc phiên. | Tôn trọng chế độ giảm chuyển động. |
+
+### Phương án Gemini Live
+
+GitHub Pages hiện chỉ phục vụ tệp tĩnh. Giữ chế độ Gemini theo lượt. Để thử truyền âm thanh hai chiều, cần dịch vụ xác thực phát mã phiên ngắn hạn, giới hạn chi phí, nút dừng luồng và thử độ trễ, tiếng vọng, ngắt lời trên thiết bị thật. Không đưa khóa dùng chung vào mã trang web.
+
+Tài liệu [Live API](https://ai.google.dev/gemini-api/docs/live) và [mã phiên ngắn hạn](https://ai.google.dev/gemini-api/docs/ephemeral-tokens).

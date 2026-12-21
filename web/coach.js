@@ -30,12 +30,32 @@ Hẹn giờ|몇 시에 만날까요?|Gặp lúc mấy giờ?|Ba giờ|세 시에
 });
 const norm=s=>s.normalize('NFC').toLowerCase().replace(/[\s.,!?。？！]/gu,'');
 const matches=(v,s)=>s.split('/').some(x=>norm(v)===norm(x));
-if(typeof module!=='undefined'){module.exports={scenes,matches};return}
+function priority(s){
+ if(!s||s.run>=2)return 0;
+ return (s.bad+(s.help||0)*.6)/Math.max(1,s.good+s.bad);
+}
+function assess(previous,ok,helped){
+ const s={good:0,bad:0,run:0,help:0,...previous};
+ if(ok)s.good++;else s.bad++;
+ if(ok&&helped)s.help++;
+ s.run=ok&&!helped?s.run+1:0;
+ return s;
+}
+if(typeof module!=='undefined'){module.exports={scenes,matches,priority,assess};return}
 const $=id=>document.getElementById(id), box=$('coach95'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const btn=(id,label)=>'<button type="button" data-do="'+id+'">'+label+'</button>';
 const opts=arr=>arr.map(x=>'<option>'+esc(x)+'</option>').join('');
 const stats=()=>db.coach95?.scores||{};
-const weakness=k=>{const s=stats()[k];return s?.bad?s.bad/(s.good+s.bad):0};
+const weakness=k=>priority(stats()[k]);
+let helped,limit=5,voiceOnly=false,pace=0;
+function reviewPool(){
+ const tasks=scenes.flatMap((_,i)=>turns(i));
+ for(const w of words()){
+   for(const kind of ['ear','ko','vi'])tasks.push(quiz(w,kind));
+   if(stats()[w.key])tasks.push({...quiz(w,'vi'),key:w.key});
+ }
+ return tasks.filter(x=>weakness(x.key)>0).sort((a,b)=>weakness(b.key)-weakness(a.key));
+}
 const client=()=>window.KoreanAI?.client;
 let scene=15,mode=0,mood=0,queue,pos,log,results,hints,start,gen=0,mic,hands=false,pending=false,attempts,showVi=true,showKo=true;
 function stop(){
@@ -69,8 +89,12 @@ function words(){
 function setup(){
  stop();pending=false;
  const scores=Object.values(stats()), good=scores.reduce((n,s)=>n+s.good,0),bad=scores.reduce((n,s)=>n+s.bad,0);
- const weak=scores.filter(s=>s.bad>s.good).length;
- const groups=[['Hội thoại','s'],['Từ vựng','[']].map(([label,prefix])=>{
+ const due=reviewPool();
+ const weak=due.length;
+ const labels={ko:'Đọc hiểu',vi:'Viết từ',ear:'Nghe viết',talk:'Hội thoại'};
+ const advice=weak?labels[due[0].kind]+' · '+due[0].goal:'Thử một tình huống không nhìn mẫu';
+ const help=scores.reduce((n,s)=>n+(s.help||0),0);
+ const groups=[['Hội thoại','s'],['Nghe viết','ear:'],['Đọc hiểu','ko:'],['Viết từ','vi:'],['Từ vựng trước V9.9','[']].map(([label,prefix])=>{
    const rows=Object.entries(stats()).filter(([k])=>k.startsWith(prefix)).map(([,s])=>s);
    const hits=rows.reduce((n,s)=>n+s.good,0), total=rows.reduce((n,s)=>n+s.good+s.bad,0);
    return total?'<p>'+label+' · '+hits+'/'+total+' lượt khớp mẫu<progress style="width:100%" max="'+total+'" value="'+hits+'"></progress></p>':'';
@@ -80,12 +104,22 @@ function setup(){
  <label>Tình huống<select id="scene95">${opts(scenes.map((s,i)=>'Bài '+(1+Math.floor(i/3))+' · '+s.title))}</select></label>
  <div class="pair951"><label>Chế độ<select id="mode95">${opts(['Có câu mẫu','Tự trả lời','Tự do · Gemini'])}</select></label>
  <label>Giọng điệu<select id="mood95">${opts(['Dịu dàng','Năng động','Điềm tĩnh'])}</select></label></div>
+ <div class="pair951"><label>Tốc độ phát<select id="rate99"><option value="0">Theo giọng</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.15">1.15×</option></select></label>
+ <label>Hiển thị<select id="view99"><option>Có phụ đề</option><option>Chỉ nghe</option></select></label></div>
  <p id="note95"></p>${btn('begin','Bắt đầu hội thoại')}
- <h3>Ôn nhanh · 5 từ</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
- <h3>Kết quả luyện có đáp án</h3>${groups}<p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${weak} mục sai nhiều hơn đúng</p>
- ${bad?btn('weak','Ôn lại các mục từng sai'):''}</div>`);
+ <section class="journal99"><strong>Noli Coach</strong><p>${esc(advice)}</p>
+ <label>Độ dài lượt ôn<select id="limit99">${opts(['3 mục','5 mục','10 mục'])}</select></label>
+ ${weak?btn('weak','Ôn ưu tiên · '+weak+' mục'):''}</section><h3>Ôn từ</h3><div class="row95">${btn('ko','Hàn → Việt')}${btn('vi','Việt → Hàn')}${btn('ear','Nghe → Hàn')}</div>
+ <h3>Kết quả luyện có đáp án</h3>${groups}<p>${good} lượt khớp mẫu · ${bad} lượt chưa khớp · ${help} lượt khớp có trợ giúp từ V9.9</p>
+ </div>`);
  for(const [id,v] of [['scene95',scene],['mode95',mode],['mood95',mood]])$(id).selectedIndex=v;
+ $('rate99').value=String(pace);
+ $('view99').selectedIndex=voiceOnly?1:0;
+ $('limit99').selectedIndex=[3,5,10].indexOf(limit);
  function notice(){
+   const listening=$('view99').selectedIndex===1;
+   $('mode95').options[0].disabled=listening;
+   if(listening&&$('mode95').selectedIndex===0)$('mode95').selectedIndex=1;
    const live=$('mode95').selectedIndex===2;
    const i=$('scene95').selectedIndex, art=Math.floor(i/3);
    $('lesson951').textContent='SEOUL 1A  ·  BÀI '+(art+1)+(live?'  ·  TỰ DO':'  ·  '+scenes[i].turns.length+' LƯỢT');
@@ -95,25 +129,29 @@ function setup(){
    $('note95').textContent=(live?'Gemini nhận nội dung cuộc trò chuyện, có thể tính phí. '+(client()?.hasApiKey()?'':'Cần đặt khóa Gemini trong Cài đặt. '):'Kịch bản dùng được ngoại tuyến bằng bàn phím. ')+'Micro có thể gửi âm thanh đến dịch vụ nhận giọng của trình duyệt.';
    box.querySelector('[data-do=begin]').disabled=live&&!client()?.hasApiKey();
  }
- $('scene95').onchange=$('mode95').onchange=notice;notice();
+ $('view99').onchange=$('scene95').onchange=$('mode95').onchange=notice;notice();
 }
 function turns(n){
  return scenes[n].turns.map(([ko,vi,goal,answers],i)=>({ko,vi,goal,answers,key:'s'+n+'-'+i,kind:'talk'}));
 }
 function quiz(w,kind){
- return {...w,kind,goal:kind==='ko'?'Nhập nghĩa tiếng Việt':kind==='ear'?'Nghe rồi viết tiếng Hàn':'Nhập từ tiếng Hàn',answers:kind==='ko'?w.vi:w.ko};
+ return {...w,key:kind+':'+w.key,kind,goal:kind==='ko'?'Nhập nghĩa tiếng Việt':kind==='ear'?'Nghe rồi viết tiếng Hàn':'Nhập từ tiếng Hàn',answers:kind==='ko'?w.vi:w.ko};
 }
 function begin(type){
+ limit=[3,5,10][$('limit99').selectedIndex];
+ pace=Number($('rate99').value);
+ voiceOnly=$('view99').selectedIndex===1;
+ showKo=showVi=type!=='begin'||!voiceOnly;
  scene=$('scene95').selectedIndex;mood=$('mood95').selectedIndex;
  mode=type==='begin'?$('mode95').selectedIndex:1;
+ if(mode===0&&voiceOnly)mode=1;
  let pool=words();
  if(type==='begin')queue=turns(scene);
  else if(type==='weak'){
-   queue=[...scenes.flatMap((_,i)=>turns(i)),...pool.map(w=>quiz(w,'vi'))]
-   .filter(x=>weakness(x.key)>0).sort((a,b)=>weakness(b.key)-weakness(a.key)).slice(0,5);
+   queue=reviewPool().slice(0,limit);
  }else{
-   pool=pool.map(w=>({...w,rank:weakness(w.key)+Math.random()*.4})).sort((a,b)=>b.rank-a.rank);
-   queue=pool.slice(0,5).map(w=>quiz(w,type));
+   pool=pool.map(w=>({...w,rank:weakness(type+':'+w.key)+Math.random()*.4})).sort((a,b)=>b.rank-a.rank);
+   queue=pool.slice(0,limit).map(w=>quiz(w,type));
  }
  if(!queue.length){$('note95').textContent='Chưa có mục phù hợp.';return}
  pos=0;log=[];results=[];hints=0;start=Date.now();attempts=new Set();
@@ -139,7 +177,7 @@ function begin(type){
 }
 function status(msg,phase=''){
  $('status95').textContent=msg;$('orb95').dataset.phase=phase;
- $('face95').textContent=phase==='listen'?'♫':phase==='good'?'★':['♡','✦','☾'][mood];
+ $('face95').textContent=({listen:'♫',think:'…',retry:'♡',talk:'♪',good:'★'})[phase]||['♡','✦','☾'][mood];
  const button=box.querySelector('[data-do=mic]');
  button.setAttribute('aria-pressed',String(phase==='listen'));
  button.querySelector('span').textContent=phase==='talk'?'Nói ngay':hands?'Tắt micro':'Micro';
@@ -155,6 +193,7 @@ function line(){
 function promptTurn(){
  const q=queue[pos];
  box.querySelector('[data-do=hint]').hidden=mode!==1;
+ helped=mode===0;
  $('meter951').max=queue.length;
  $('meter951').value=pos+1;
  toggleHistory(false);
@@ -175,7 +214,7 @@ function speak(){
    if(!ok)hands=false;
    if(hands)listen();else status(ok?'Đến lượt bạn':'Chưa phát được. Thử lại hoặc dùng bàn phím.');
  }
- window.KoreanVoice.speak(queue[pos].ko,{rate:[.8,1,.9][mood],onEnd:()=>done(true),onError:()=>done(false)});
+ window.KoreanVoice.speak(queue[pos].ko,{rate:pace||[.8,1,.9][mood],onEnd:()=>done(true),onError:()=>done(false)});
 }
 function listen(){
  stop();
@@ -183,10 +222,13 @@ function listen(){
  if(!Speech)return status('Trình duyệt chưa hỗ trợ nhận giọng. Hãy nhập chữ.');
  const token=gen;
  try{
-   mic=new Speech();mic.lang=queue[pos].kind==='ko'?'vi-VN':'ko-KR';
+   mic=new Speech();mic.interimResults=true;mic.lang=queue[pos].kind==='ko'?'vi-VN':'ko-KR';
    mic.onresult=e=>{
      if(token!==gen)return;
-     const answer=e.results[0][0].transcript;
+     const result=e.results[e.resultIndex||0];
+     const answer=result[0].transcript;
+     if(result.isFinal===false){$('text95').value=answer;return}
+     if(!answer.trim()){stop();status('Chưa nghe rõ. Chạm micro để thử lại.');return}
      mic=null;gen++;$('text95').value=answer;submit(answer);
    };
    mic.onerror=mic.onend=()=>{
@@ -209,15 +251,15 @@ function record(ok){
  const key=queue[pos].key;
  if(attempts.has(pos))return;
  attempts.add(pos);
- results.push({key,ok,model:queue[pos].answers.split('/')[0],goal:queue[pos].goal});
+ results.push({key,ok,helped,model:queue[pos].answers.split('/')[0],goal:queue[pos].goal});
 }
 async function submit(raw){
  const answer=raw.trim();if(!answer||pending)return;
  const auto=hands;stop();const q=queue[pos];
  if(mode===2){
    pending=true;const token=gen;
-   status('Đang đợi Gemini…');
-   $('text95').disabled=true;
+   status('Noli đang suy nghĩ…','think');
+   $('text95').disabled=true;box.querySelector('[data-do=mic] span').textContent='Hủy chờ';
    const past=log.slice(-12).map((text,i)=>({text:text.slice(text.indexOf('·')+2),role:i%2?'user':'model'}));
    try{
      const reply=await client().generate({systemPrompt:'Roleplay in polite beginner Korean only. One short reply and question. Scene: '+scenes[scene].title+'. Tone: '+['gentle','energetic','calm'][mood]+'. Current line: '+q.ko,history:past,userMessage:answer});
@@ -231,7 +273,7 @@ async function submit(raw){
  }else{
    const ok=matches(answer,q.answers);record(ok);
    if(!ok){
-     status('Chưa khớp mẫu. Thử lại hoặc bỏ qua.');
+     status('Chưa khớp mẫu. Mình thử lại nhé!','retry');
      $('sample95').textContent='Mẫu · '+q.answers.split('/')[0];
      return;
    }
@@ -240,6 +282,10 @@ async function submit(raw){
  hands=auto;
  if(++pos===queue.length)return finish();
  promptTurn();
+ if(mode!==2){
+   $('orb95').classList.remove('cheer99');
+   requestAnimationFrame(()=>{if($('orb95'))$('orb95').classList.add('cheer99')});
+ }
 }
 function finish(){
  stop();pending=false;
@@ -248,18 +294,16 @@ function finish(){
  let saved=true;
  if(results.length){
    const scores={...stats()};
-   for(const {key,ok} of results){
-     const s={good:0,bad:0,...scores[key]};
-     if(ok)s.good++;else s.bad++;
-     scores[key]=s;
+   for(const {key,ok,helped} of results){
+     scores[key]=assess(scores[key],ok,helped);
    }
    const prev=db.coach95;
    db.coach95={scores};
    saved=save();if(!saved)db.coach95=prev;
  }
- shell('Tổng kết',`<div class="pad95"><div class="hero95"><img src="assets/noli-shiba.webp" alt="" width="90"><h2>${pos===queue.length?'잘했어요!':'수고했어요!'}</h2>
+ shell('Tổng kết',`<div class="pad95"><div class="hero95 celebrate99"><img src="assets/noli-shiba.webp" alt="" width="90"><h2>${pos===queue.length?'잘했어요!':'수고했어요!'}</h2>
  ${Math.floor(seconds/60)} phút ${seconds%60} giây · ${pos} lượt hoàn thành</div>
- ${mode===2?'Trò chuyện tự do · Không chấm điểm':`<p>${results.length?((results.length-misses.length)+'/'+results.length+' khớp mẫu lần đầu'):'Chưa có lượt chấm'} · ${hints} lần mở gợi ý</p>
+ ${mode===2?'Trò chuyện tự do · Không chấm điểm':`<p>${results.length?((results.length-misses.length)+'/'+results.length+' khớp mẫu lần đầu'):'Chưa có lượt chấm'} · ${results.filter(x=>x.ok&&!x.helped).length} lượt tự nhớ · ${hints} lần mở gợi ý</p>
  <p>${!results.length?'':saved?'Kết quả luyện được lưu trên thiết bị.':'Chưa lưu được kết quả.'}</p>
  ${misses.map(x=>'<p>'+esc(x.goal)+'<br><b>'+esc(x.model)+'</b></p>').join('')}`}
  <details id="history95"><summary>Xem lại lượt trả lời</summary><div></div></details>${btn('again','Luyện tiếp')}</div>`);
@@ -269,7 +313,10 @@ box.onclick=e=>{
  const a=e.target.closest('button')?.dataset.do;if(!a)return;
  if(a==='close'){if(queue)return finish();box.close();return}
  if(a==='finish')return finish();
- if(pending)return;
+ if(pending){
+   if(a==='mic'){stop();pending=false;$('text95').disabled=false;status('Đã bỏ qua phản hồi. Chạm micro để nói lại.')}
+   return;
+ }
  if(a==='again')return setup();
  if(['begin','ko','vi','ear','weak'].includes(a))return begin(a);
  if(a==='history')return toggleHistory($('history95').hidden);
@@ -280,7 +327,7 @@ box.onclick=e=>{
  if(a==='viSub'){showVi=!showVi;line()}
  if(a==='hint'){
    const sample=$('sample95');
-   if(!sample.textContent){hints++;sample.textContent=queue[pos].answers.split('/')[0]}
+   if(!sample.textContent){helped=true;hints++;sample.textContent=queue[pos].answers.split('/')[0]}
    else sample.textContent='';
    sample.scrollIntoView({block:'nearest'});
  }

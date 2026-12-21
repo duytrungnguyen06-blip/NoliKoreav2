@@ -480,6 +480,22 @@ function renderLessons(sid, bid) {
   }
 
   $("lessonList").innerHTML = html;
+  if (bid==='b1a' && !isManage) {
+    const rail=document.createElement('nav');
+    rail.className='rail99';rail.setAttribute('aria-label','Chọn bài Seoul 1A');
+    const cards=Array.from($('lessonList').querySelectorAll('[data-study]'));
+    b.lessons.forEach((lesson,i)=>{
+      const card=cards.find(c=>c.dataset.study===[sid,bid,lesson.id].join('|'));
+      if(!card)return;
+      const button=document.createElement('button');
+      button.textContent=(lesson.studied?'✓ ':'')+(i+1);
+      button.title=lesson.title;
+      button.setAttribute('aria-label',lesson.title);
+      button.onclick=()=>{card.tabIndex=-1;card.focus({preventScroll:true});card.scrollIntoView({block:'center'})};
+      rail.append(button);
+    });
+    if(rail.childElementCount)$('lessonList').prepend(rail);
+  }
   window.NoliToday?.syncPacks();
 }
 
