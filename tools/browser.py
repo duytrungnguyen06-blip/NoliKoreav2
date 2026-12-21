@@ -250,6 +250,21 @@ def exercise(browser, url, width):
     expect(page.locator('#today9 .cover h2')).to_have_text('Mua sắm')
     page.locator('#today9 .go9').click()
     expect(page.locator('#recallTab.active')).to_be_visible()
+    # Restore the first daily checkpoint, then undo the restore in a disposable offline profile.
+    if width==390:
+        page.evaluate('closeStudyModal(); SeoulUI.navigate("settings")')
+        page.locator('#archive99 summary').click()
+        expect(page.locator('#days99 > div')).to_have_count(1)
+        assert page.evaluate('!!db.coach95')
+        page.once('dialog',lambda dialog: dialog.accept())
+        with page.expect_navigation():
+            page.locator('#days99 button').last.click()
+        page.wait_for_function('!!window.db')
+        assert page.evaluate('!db.coach95 && db.workbook.lisAns.r4_20===1')
+        page.evaluate("SeoulUI.navigate('settings')")
+        page.on('dialog',lambda dialog: dialog.accept())
+        page.locator('button[onclick="restoreData()"]').click()
+        assert page.evaluate('!!db.coach95 && db.workbook.lisAns.r4_20===1')
     page.close()
     if errors:
         raise RuntimeError(errors)
