@@ -76,6 +76,7 @@ window.Journey = (() => {
      grid.append(cell);
    }
  }
+ el('undo99').onclick=()=>restoreData();
  el('archive99').ontoggle=e=>{if(e.target.open)list()};
  el('audio99').onclick=async()=>{
    const label=el('audioSize99');

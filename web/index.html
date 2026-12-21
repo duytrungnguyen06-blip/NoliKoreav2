@@ -196,7 +196,7 @@
                 <h3>Quản lý dữ liệu</h3>
 <details id="archive99" class="journal99"><summary>Sao lưu tự động trên thiết bị</summary>
 <p>Giữ lần lưu tiến độ đầu tiên của tối đa 7 ngày có thay đổi. Xóa dữ liệu trang web cũng xóa các bản này. Hãy xuất JSON để giữ bản riêng.</p>
-<div id="days99"></div><button class="btn btn-secondary" id="purge99">Gỡ bản sao theo ngày</button></details>
+<button type="button" class="btn btn-secondary" id="undo99">Khôi phục bản trước</button><div id="days99"></div><button class="btn btn-secondary" id="purge99">Gỡ bản sao theo ngày</button></details>
 <details class="journal99"><summary>Audio ngoại tuyến</summary><p id="audioSize99" role="status"></p>
 <button class="btn btn-secondary" id="audio99">Xem dung lượng</button> <button class="btn btn-secondary" id="clear99">Gỡ audio</button></details>
                 <div class="settings-buttons">
@@ -206,7 +206,7 @@
                     <input class="visually-removed" type="file" id="importFile" accept=".json" onchange="importData(event)">
                     <button type="button" class="btn btn-secondary" onclick="reloadDefaultCurriculum()">Khôi phục giáo trình gốc</button>
                     <button type="button" class="btn btn-secondary" onclick="reloadSnu1aCurriculum()">📖 Nạp chuẩn Seoul 1A (Bài 1–8)</button>
-                    <button class="btn btn-secondary" onclick="restoreData()">Khôi phục bản trước</button>
+                    
 <button class="btn btn-secondary" onclick="exportRawData()">Xuất dữ liệu gốc để phục hồi</button>
 <button class="btn btn-danger" onclick="resetAllData()">🗑️ Xóa toàn bộ dữ liệu</button>
                 </div>
